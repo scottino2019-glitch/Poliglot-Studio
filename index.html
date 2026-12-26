@@ -1,0 +1,2341 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinguaForge · Editor HTML / CSS / JS & Anteprima Live</title>
+  <meta name="description" content="Editor libero HTML, CSS e JavaScript con anteprima live affiancata per creare lezioni di grammatica e scrittura in un singolo file HTML autonomo." />
+  <meta property="og:title" content="LinguaForge · Editor HTML / CSS / JS & Anteprima Live" />
+  <meta property="og:description" content="Personalizza HTML, CSS e JavaScript senza vincoli e scarica la tua pagina in un unico file HTML." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=JetBrains+Mono:wght@400;500&family=Lora:wght@400;600&family=Noto+Serif+JP:wght@400;600&family=Noto+Serif:wght@400;600&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --studio-bg: #2b313a;
+      --studio-surface: #343b46;
+      --studio-surface-alt: #232830;
+      --studio-border: rgba(255, 255, 255, 0.1);
+      --studio-text: #e6e9ef;
+      --studio-muted: #9aa5b4;
+      --studio-accent: #5cb3cc;
+      --studio-accent-hover: #499eb8;
+      --font-ui: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--studio-bg);
+      color: var(--studio-text);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================
+       TOP BAR DELL'EDITOR
+       ========================================================= */
+    .studio-topbar {
+      height: 52px;
+      background: var(--studio-surface-alt);
+      border-bottom: 1px solid var(--studio-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .topbar-brand-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #f3f5f8;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+    }
+
+    .ui-select {
+      background: var(--studio-surface);
+      border: 1px solid var(--studio-border);
+      color: var(--studio-text);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .ui-select:hover, .ui-select:focus {
+      border-color: var(--studio-accent);
+    }
+
+    .ui-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--studio-border);
+      background: var(--studio-surface);
+      color: var(--studio-text);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ui-btn:hover {
+      background: #3f4754;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .ui-btn-primary {
+      background: var(--studio-accent);
+      color: #162029;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .ui-btn-primary:hover {
+      background: var(--studio-accent-hover);
+      color: #ffffff;
+    }
+
+    .view-switcher {
+      display: inline-flex;
+      background: var(--studio-bg);
+      border: 1px solid var(--studio-border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .view-switch-btn {
+      padding: 4px 9px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--studio-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .view-switch-btn.active {
+      background: var(--studio-surface);
+      color: var(--studio-text);
+    }
+
+    /* =========================================================
+       AREA DI LAVORO DIVISA (EDITOR SX | DIVISORE | ANTEPRIMA DX)
+       ========================================================= */
+    .workspace {
+      display: flex;
+      height: calc(100vh - 52px);
+      width: 100%;
+    }
+
+    .editor-pane {
+      width: 44%;
+      min-width: 270px;
+      display: flex;
+      flex-direction: column;
+      background: var(--studio-bg);
+      border-right: 1px solid var(--studio-border);
+    }
+
+    .preview-pane {
+      flex: 1;
+      min-width: 320px;
+      display: flex;
+      flex-direction: column;
+      background: #2e343d;
+    }
+
+    .workspace.mode-editor .editor-pane { width: 100% !important; }
+    .workspace.mode-editor .resizer,
+    .workspace.mode-editor .preview-pane { display: none; }
+
+    .workspace.mode-preview .editor-pane,
+    .workspace.mode-preview .resizer { display: none; }
+    .workspace.mode-preview .preview-pane { width: 100%; }
+
+    .resizer {
+      width: 6px;
+      background: var(--studio-surface-alt);
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .resizer::after {
+      content: "";
+      width: 2px;
+      height: 36px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .resizer:hover, .resizer.dragging {
+      background: var(--studio-accent);
+    }
+
+    /* =========================================================
+       TAB E AREA CODICE (HTML | CSS | JAVASCRIPT)
+       ========================================================= */
+    .editor-tabs-bar {
+      height: 40px;
+      background: var(--studio-surface-alt);
+      border-bottom: 1px solid var(--studio-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 10px;
+    }
+
+    .code-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+    }
+
+    .code-tab {
+      height: 100%;
+      padding: 0 14px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--studio-muted);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .code-tab:hover { color: var(--studio-text); }
+
+    .code-tab.active {
+      color: #ffffff;
+      border-bottom-color: var(--studio-accent);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .tab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .dot-html { background: #e07a5f; }
+    .dot-css { background: #5cb3cc; }
+    .dot-js { background: #e2b857; }
+
+    .editor-actions-mini {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: transparent;
+      border: 1px solid var(--studio-border);
+      color: var(--studio-muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .mini-btn:hover {
+      color: var(--studio-text);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .code-container {
+      flex: 1;
+      position: relative;
+      display: flex;
+      overflow: hidden;
+      background: #252a32;
+    }
+
+    .line-numbers {
+      width: 44px;
+      padding: 14px 8px 14px 0;
+      text-align: right;
+      font-family: var(--font-code);
+      font-size: 12px;
+      line-height: 1.6;
+      color: #636e7e;
+      background: #21252c;
+      border-right: 1px solid var(--studio-border);
+      user-select: none;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .code-textarea {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      padding: 14px 16px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #e4e8ef;
+      font-family: var(--font-code);
+      font-size: 12px;
+      line-height: 1.6;
+      resize: none;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    .editor-statusbar {
+      height: 26px;
+      background: var(--studio-surface-alt);
+      border-top: 1px solid var(--studio-border);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--studio-muted);
+    }
+
+    /* =========================================================
+       PANNELLO ANTEPRIMA LIVE
+       ========================================================= */
+    .preview-toolbar {
+      height: 40px;
+      background: var(--studio-surface-alt);
+      border-bottom: 1px solid var(--studio-border);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .preview-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--studio-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preview-tools-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .auto-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--studio-muted);
+      cursor: pointer;
+    }
+
+    .preview-stage-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      background: #232830;
+    }
+
+    .preview-stage-wrap.framed {
+      padding: 16px;
+    }
+
+    #previewFrame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #525962;
+      transition: width 0.2s ease;
+    }
+
+    .preview-stage-wrap.framed #previewFrame {
+      border-radius: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--studio-border);
+    }
+
+    .preview-error-bar {
+      display: none;
+      background: #4e2a2a;
+      color: #ffd4d4;
+      border-top: 1px solid #8a4343;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-family: var(--font-code);
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .preview-error-bar.visible {
+      display: flex;
+    }
+
+    /* =========================================================
+       MODALI UTILITY (MEDIA LOCALI, CARD OPZIONALI, COLORI/FONT)
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 22, 28, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-panel {
+      background: var(--studio-surface);
+      border: 1px solid var(--studio-border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 660px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      background: var(--studio-surface-alt);
+      border-bottom: 1px solid var(--studio-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-head h3 { font-size: 14.5px; font-weight: 700; }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--studio-muted);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .modal-close:hover { color: #fff; }
+
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      font-size: 13px;
+      color: var(--studio-text);
+    }
+
+    .dropzone {
+      display: block;
+      border: 2px dashed rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .dropzone:hover {
+      border-color: var(--studio-accent);
+      background: rgba(92, 179, 204, 0.08);
+    }
+
+    .media-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .media-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--studio-surface-alt);
+      border: 1px solid var(--studio-border);
+      border-radius: 8px;
+    }
+
+    .media-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #1c2026;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .media-info { flex: 1; min-width: 0; }
+
+    .media-name {
+      font-weight: 600;
+      font-size: 12.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .media-meta { font-size: 11px; color: var(--studio-muted); }
+
+    .media-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .snippet-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) { .snippet-grid { grid-template-columns: 1fr; } }
+
+    .snippet-card {
+      background: var(--studio-surface-alt);
+      border: 1px solid var(--studio-border);
+      border-radius: 9px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .snippet-card h4 { font-size: 12.5px; color: #fff; margin-bottom: 3px; }
+    .snippet-card p { font-size: 11px; color: var(--studio-muted); line-height: 1.4; }
+
+    .style-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field-group label { font-size: 11.5px; font-weight: 600; color: var(--studio-muted); }
+
+    .toast-notice {
+      position: fixed;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #1d2229;
+      color: #f1f5f9;
+      border: 1px solid var(--studio-accent);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 600;
+    }
+
+    .toast-notice.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 860px) {
+      .workspace { flex-direction: column; }
+      .editor-pane {
+        width: 100% !important;
+        height: 46%;
+        border-right: none;
+        border-bottom: 1px solid var(--studio-border);
+      }
+      .resizer { display: none; }
+      .preview-pane { height: 54%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIORE -->
+  <header class="studio-topbar">
+    <div class="topbar-brand">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5cb3cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+      <span class="topbar-brand-title">LinguaForge · Editor HTML / CSS / JS</span>
+    </div>
+
+    <div class="topbar-controls">
+      <select class="ui-select" id="templateSelector" title="Carica un modello di partenza per una singola lingua">
+        <option value="" disabled selected>Modelli base (1 lingua)...</option>
+        <option value="orientali">Orientale · Giapponese</option>
+        <option value="slave">Slavo · Russo</option>
+        <option value="occidentali">Occidentale · Italiano</option>
+        <option value="vuoto">Solo Video (Senza Card)</option>
+      </select>
+
+      <button class="ui-btn" id="openMediaBtn" title="Carica immagini o video dal tuo computer">Media Locali</button>
+      <button class="ui-btn" id="openSnippetsBtn" title="Inserisci o copia card compatte opzionali nell'HTML">Aggiungi Card</button>
+      <button class="ui-btn" id="openStyleHelperBtn" title="Cambia colori mid-tone e font nel CSS">Colori & Font</button>
+
+      <div class="view-switcher">
+        <button class="view-switch-btn active" data-view="split">Diviso</button>
+        <button class="view-switch-btn" data-view="editor">Codice</button>
+        <button class="view-switch-btn" data-view="preview">Anteprima</button>
+      </div>
+
+      <button class="ui-btn ui-btn-primary" id="downloadHtmlBtn" title="Scarica un singolo file .html completo">Scarica HTML</button>
+    </div>
+  </header>
+
+  <!-- AREA DIVISA -->
+  <main class="workspace" id="workspace">
+
+    <!-- SINISTRA: EDITOR A 3 TAB -->
+    <section class="editor-pane" aria-label="Editor di Codice">
+      <div class="editor-tabs-bar">
+        <div class="code-tabs">
+          <button class="code-tab active" data-tab="html"><span class="tab-dot dot-html"></span><span>HTML</span></button>
+          <button class="code-tab" data-tab="css"><span class="tab-dot dot-css"></span><span>CSS</span></button>
+          <button class="code-tab" data-tab="js"><span class="tab-dot dot-js"></span><span>JavaScript</span></button>
+        </div>
+
+        <div class="editor-actions-mini">
+          <button class="mini-btn" id="copyTabCodeBtn">Copia tab</button>
+          <button class="mini-btn" id="resetTemplateBtn">Ripristina</button>
+        </div>
+      </div>
+
+      <div class="code-container">
+        <div class="line-numbers" id="lineNumbers" aria-hidden="true">1</div>
+        <textarea class="code-textarea" id="codeEditor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+      </div>
+
+      <div class="editor-statusbar">
+        <span id="editorCursorInfo">Tab: HTML · Righe: 1</span>
+        <span>Modifica tutto liberamente · Ctrl+S aggiorna</span>
+      </div>
+    </section>
+
+    <div class="resizer" id="splitResizer" title="Trascina per ridimensionare"></div>
+
+    <!-- DESTRA: ANTEPRIMA LIVE -->
+    <section class="preview-pane" aria-label="Anteprima Live">
+      <div class="preview-toolbar">
+        <div class="preview-label">
+          <span>Anteprima Live</span>
+          <span id="previewSizeLabel" style="font-size:11px; opacity:0.75;">(100%)</span>
+        </div>
+
+        <div class="preview-tools-right">
+          <label class="auto-toggle">
+            <input type="checkbox" id="autoUpdateCheck" checked />
+            <span>Auto-aggiorna</span>
+          </label>
+          <select class="ui-select" id="viewportSelect" style="padding:4px 8px; font-size:11px;">
+            <option value="100%">Adatta (100%)</option>
+            <option value="1200px">Desktop (1200px)</option>
+            <option value="410px">Mobile (410px)</option>
+          </select>
+          <button class="mini-btn" id="runPreviewBtn" style="color:#e6e9ef;">Aggiorna</button>
+        </div>
+      </div>
+
+      <div class="preview-stage-wrap" id="previewStageWrap">
+        <iframe id="previewFrame" title="Anteprima della pagina"></iframe>
+      </div>
+
+      <div class="preview-error-bar" id="previewErrorBar">
+        <span id="previewErrorMsg"></span>
+        <button class="mini-btn" id="dismissErrorBtn" style="color:#ffd4d4; border-color:#8a4343;">Chiudi</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALE MEDIA LOCALI -->
+  <div class="modal-backdrop" id="mediaModal">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3>Media Locali (Video e Immagini dal computer)</h3>
+        <button class="modal-close" data-close="mediaModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--studio-muted); margin-bottom:12px; line-height:1.5;">
+          Carica video (<code>.mp4</code>, <code>.webm</code>) o immagini dal tuo computer per usarli subito nell'anteprima live. Puoi copiare il percorso relativo (<code>./nomefile.mp4</code>) o incorporare le immagini direttamente nell'HTML.
+        </p>
+        <label class="dropzone" for="localMediaInput">
+          <div style="font-weight:700; margin-bottom:4px;">Seleziona file dal computer</div>
+          <div style="font-size:11px; color:var(--studio-muted);">Video MP4/WebM o Immagini JPG/PNG/WebP/SVG</div>
+          <input type="file" id="localMediaInput" multiple accept="image/*,video/*" style="display:none;" />
+        </label>
+        <div class="media-list" id="localMediaList">
+          <div style="font-size:12px; color:var(--studio-muted); text-align:center; padding:8px;">
+            Nessun file locale caricato in questa sessione.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE CARD OPZIONALI (INSERISCE DIRETTAMENTE HTML COMPATTO) -->
+  <div class="modal-backdrop" id="snippetsModal">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3>Card Compatte Opzionali (Inseribili o modificabili nell'HTML)</h3>
+        <button class="modal-close" data-close="snippetsModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--studio-muted); margin-bottom:14px; line-height:1.5;">
+          Nessuna card è obbligatoria: puoi modificarne le dimensioni, togliere le foto o cancellarle direttamente dal tab <strong>HTML</strong>. Qui puoi aggiungere rapidamente blocchi compatti a sinistra o a destra del video.
+        </p>
+        <div class="snippet-grid">
+          <div class="snippet-card">
+            <div>
+              <h4>Card Nota Semplice</h4>
+              <p>Box essenziale e leggerissimo: solo titolo, breve regola grammaticale o esempio.</p>
+            </div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button class="ui-btn ui-btn-primary" onclick="insertHtmlCard('semplice', 'sinistra')">+ Sinistra</button>
+              <button class="ui-btn ui-btn-primary" onclick="insertHtmlCard('semplice', 'mosaico')">+ Sotto (Mosaico)</button>
+              <button class="ui-btn ui-btn-primary" onclick="insertHtmlCard('semplice', 'destra')">+ Destra</button>
+              <button class="ui-btn" onclick="copyHtmlCard('semplice')">Copia</button>
+            </div>
+          </div>
+
+          <div class="snippet-card">
+            <div>
+              <h4>1. Card a Scorrimento (Compatta)</h4>
+              <p>Nastro scorrevole con miniatura ridotta e tasto Pausa/Riavvia.</p>
+            </div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button class="ui-btn ui-btn-primary" onclick="insertHtmlCard('marquee', 'sinistra')">+ Sinistra</button>
+              <button class="ui-btn ui-btn-primary" onclick="insertHtmlCard('marquee', 'mosaico')">+ Sotto (Mosaico)</button>
+              <button class="ui-btn ui-btn-primary" onclick="insertHtmlCard('marquee', 'destra')">+ Destra</button>
+              <button class="ui-btn" onclick="copyHtmlCard('marquee')">Copia</button>
+            </div>
+          </div>
+
+          <div class="snippet-card">
+            <div>
+              <h4>2. Card Morphing (Dock Schede)</h4>
+              <p>Pulsanti in alto che aggiornano immagine, titolo e nota nella stessa card.</p>
+            </div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button class="ui-btn ui-btn-primary" onclick="insertHtmlCard('morphing', 'sinistra')">+ Sinistra</button>
+              <button class="ui-btn ui-btn-primary" onclick="insertHtmlCard('morphing', 'mosaico')">+ Sotto (Mosaico)</button>
+              <button class="ui-btn ui-btn-primary" onclick="insertHtmlCard('morphing', 'destra')">+ Destra</button>
+              <button class="ui-btn" onclick="copyHtmlCard('morphing')">Copia</button>
+            </div>
+          </div>
+
+          <div class="snippet-card">
+            <div>
+              <h4>3. Card Capitoli (Slide Testo)</h4>
+              <p>Tab cliccabili (Regola / Esempi) con frecce compatte e foto piccola.</p>
+            </div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button class="ui-btn ui-btn-primary" onclick="insertHtmlCard('chapter', 'sinistra')">+ Sinistra</button>
+              <button class="ui-btn ui-btn-primary" onclick="insertHtmlCard('chapter', 'mosaico')">+ Sotto (Mosaico)</button>
+              <button class="ui-btn ui-btn-primary" onclick="insertHtmlCard('chapter', 'destra')">+ Destra</button>
+              <button class="ui-btn" onclick="copyHtmlCard('chapter')">Copia</button>
+            </div>
+          </div>
+
+          <div class="snippet-card">
+            <div>
+              <h4>4. Card Visual Story (Foto)</h4>
+              <p>Piccola galleria passo-passo con frecce e didascalie.</p>
+            </div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button class="ui-btn ui-btn-primary" onclick="insertHtmlCard('visual_story', 'sinistra')">+ Sinistra</button>
+              <button class="ui-btn ui-btn-primary" onclick="insertHtmlCard('visual_story', 'mosaico')">+ Sotto (Mosaico)</button>
+              <button class="ui-btn ui-btn-primary" onclick="insertHtmlCard('visual_story', 'destra')">+ Destra</button>
+              <button class="ui-btn" onclick="copyHtmlCard('visual_story')">Copia</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE COLORI & FONT -->
+  <div class="modal-backdrop" id="styleModal">
+    <div class="modal-panel" style="max-width:460px;">
+      <div class="modal-head">
+        <h3>Colori Mid-Tone & Font</h3>
+        <button class="modal-close" data-close="styleModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label>Sfondo pagina (né troppo scuro né troppo chiaro)</label>
+          <select class="ui-select" id="styleBgPreset">
+            <option value="mineral">Ardesia Minerale (#525b65 → #414852)</option>
+            <option value="greige">Greige Pietra Calda (#736c64 → #5e5750)</option>
+            <option value="sage">Salvia Opaca (#526058 → #424e47)</option>
+            <option value="clay">Argilla Muta (#6b5550 → #574440)</option>
+            <option value="dusk">Blu Carta da Zucchero (#4c586b → #3d4757)</option>
+          </select>
+        </div>
+
+        <div class="style-grid">
+          <div class="field-group">
+            <label>Font Titoli</label>
+            <select class="ui-select" id="styleTitleFont">
+              <option value='"Playfair Display", Georgia, serif'>Playfair Display</option>
+              <option value='"Cinzel", Georgia, serif'>Cinzel</option>
+              <option value='"Cormorant Garamond", Georgia, serif'>Cormorant Garamond</option>
+              <option value='"Noto Serif", Georgia, serif'>Noto Serif</option>
+              <option value='"Noto Serif JP", serif'>Noto Serif JP</option>
+              <option value='"Plus Jakarta Sans", sans-serif'>Plus Jakarta Sans</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label>Font Testo</label>
+            <select class="ui-select" id="styleBodyFont">
+              <option value='"Plus Jakarta Sans", system-ui, sans-serif'>Plus Jakarta Sans</option>
+              <option value='"Lora", Georgia, serif'>Lora</option>
+              <option value='"Noto Serif", serif'>Noto Serif</option>
+              <option value='system-ui, -apple-system, sans-serif'>Sistema</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button class="ui-btn" data-close="styleModal">Annulla</button>
+          <button class="ui-btn ui-btn-primary" id="applyCssTokensBtn">Applica nel CSS</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-notice" id="toastNotice"></div>
+
+  <script>
+    /* =========================================================================
+       CSS COMPATTO E NON VINCOLANTE PER IL TEMPLATE
+       ========================================================================= */
+    const BASE_CSS = `:root {
+  /* Palette mid-tone riposante (né troppo scura né troppo chiara) */
+  --sfondo-pagina: linear-gradient(145deg, #525b65 0%, #414852 100%);
+  --sfondo-pannello: rgba(255, 255, 255, 0.08);
+  --sfondo-interno: rgba(0, 0, 0, 0.22);
+  --bordo-sottile: rgba(255, 255, 255, 0.15);
+  --testo-principale: #f1f3f5;
+  --testo-secondario: #cfd6de;
+  --accento: #7cc4d9;
+
+  /* Font personalizzabili */
+  --font-titoli: "Playfair Display", Georgia, serif;
+  --font-testo: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  /* Larghezza delle colonne laterali: compatte per lasciare il video protagonista */
+  --larghezza-card: 240px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--sfondo-pagina);
+  color: var(--testo-principale);
+  font-family: var(--font-testo);
+  line-height: 1.5;
+  padding: 18px 16px 36px;
+}
+
+.pagina {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+/* INTESTAZIONE */
+.intestazione {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 18px;
+}
+
+.etichetta-lingua {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accento);
+  margin-bottom: 4px;
+}
+
+.titolo-lezione {
+  font-family: var(--font-titoli);
+  font-size: clamp(1.35rem, 2.2vw, 2rem);
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+.sottotitolo-lezione {
+  font-size: 13px;
+  color: var(--testo-secondario);
+}
+
+/* GRIGLIA A 3 COLONNE: VIDEO GRANDE AL CENTRO, CARD COMPATTE AI LATI */
+.griglia-principale {
+  display: flex;
+  gap: 14px;
+  align-items: start;
+}
+
+.colonna-card {
+  width: var(--larghezza-card);
+  flex: 0 1 var(--larghezza-card);
+  min-width: 175px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Se una colonna non contiene card, sparisce e il video si allarga */
+.colonna-card:not(:has(> *)) {
+  display: none;
+}
+
+@media (max-width: 620px) {
+  .griglia-principale {
+    flex-direction: column;
+  }
+  .colonna-card {
+    width: 100%;
+    flex: none;
+  }
+}
+
+/* MOSAICO SOTTO IL VIDEO (griglia flessibile multi-colonna) */
+.mosaico-card {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.mosaico-card:not(:has(> *)) {
+  display: none;
+}
+
+/* Classe opzionale per allargare una card del mosaico su 2 colonne */
+.card-larga {
+  grid-column: span 2;
+}
+
+@media (max-width: 560px) {
+  .card-larga {
+    grid-column: span 1;
+  }
+}
+
+/* VIDEO IN PRIMO PIANO (PROTAGONISTA CENTRALE) */
+.palco-video {
+  flex: 1 1 280px;
+  min-width: 0;
+  background: var(--sfondo-pannello);
+  border: 1px solid var(--bordo-sottile);
+  border-radius: 20px;
+  padding: 14px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+
+.video-testata {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.video-etichetta { font-weight: 700; }
+.video-durata { font-size: 11.5px; color: var(--testo-secondario); }
+
+.cornice-video {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #272c33;
+  border: 1px solid var(--bordo-sottile);
+  margin-bottom: 12px;
+}
+
+.cornice-video video,
+.cornice-video iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  border: none;
+}
+
+.video-placeholder {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.video-placeholder img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.84);
+}
+
+.video-placeholder-bar {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 12px 14px;
+  background: linear-gradient(to top, rgba(20, 24, 30, 0.88), transparent);
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.note-video {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.nota-box {
+  background: var(--sfondo-interno);
+  border: 1px solid var(--bordo-sottile);
+  border-radius: 12px;
+  padding: 9px 11px;
+}
+
+.nota-box h4 {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accento);
+  margin-bottom: 3px;
+}
+
+.nota-box p {
+  font-size: 11.5px;
+  color: var(--testo-secondario);
+}
+
+/* =========================================================
+   CARD LATERALI COMPATTE E DISCRETE (PERSONALIZZABILI)
+   ========================================================= */
+
+/* Card Nota Semplice */
+.card-semplice {
+  border-radius: 16px;
+  padding: 12px 13px;
+  background: var(--sfondo-pannello);
+  border: 1px solid var(--bordo-sottile);
+  font-size: 12px;
+}
+
+.card-semplice .etichetta {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--accento);
+  margin-bottom: 4px;
+}
+
+.card-semplice h3 {
+  font-family: var(--font-titoli);
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.card-semplice p {
+  font-size: 11.5px;
+  color: var(--testo-secondario);
+}
+
+/* 1. Card a Scorrimento (Compatta) */
+.card-ribbon-marquee {
+  border-radius: 18px;
+  padding: 11px 12px;
+  background: linear-gradient(135deg, #7d4e57 0%, #915a64 100%);
+  color: #f8f9fa;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.crm-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.crm-badge {
+  padding: 3px 8px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.crm-body {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 8px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+
+.crm-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.crm-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.crm-marquee-track { flex: 1; overflow: hidden; }
+
+.crm-track-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  opacity: 0.85;
+  margin-bottom: 2px;
+}
+
+.crm-toggle-btn {
+  background: transparent;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.crm-viewport {
+  overflow: hidden;
+  white-space: nowrap;
+  height: 20px;
+  display: flex;
+  align-items: center;
+}
+
+.crm-text-slider {
+  display: flex;
+  gap: 14px;
+  font-family: var(--font-titoli);
+  font-size: 12.5px;
+  font-weight: 600;
+  animation: crmMarquee 22s linear infinite;
+}
+
+.crm-footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  opacity: 0.9;
+}
+
+@keyframes crmMarquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+/* 2. Card Morphing (Compatta) */
+.card-morphing {
+  border-radius: 18px;
+  padding: 11px 12px;
+  background: linear-gradient(135deg, #3c6659 0%, #487768 100%);
+  color: #f8f9fa;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.cm-dock {
+  background: rgba(0, 0, 0, 0.2);
+  padding: 5px;
+  border-radius: 11px;
+  margin-bottom: 8px;
+}
+
+.cm-icons-rail {
+  display: flex;
+  gap: 3px;
+  overflow-x: auto;
+}
+
+.cm-cat-btn {
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cm-cat-btn.active {
+  background: #f1f3f5;
+  color: #243832;
+}
+
+.cm-photo {
+  position: relative;
+  height: 82px;
+  border-radius: 11px;
+  overflow: hidden;
+  margin-bottom: 8px;
+  background: #243832;
+}
+
+.cm-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cm-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(20, 28, 25, 0.72);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.cm-title {
+  font-family: var(--font-titoli);
+  font-size: 14px;
+  margin-bottom: 3px;
+}
+
+.cm-deck {
+  font-size: 11px;
+  line-height: 1.4;
+  opacity: 0.92;
+}
+
+/* 3. Card Capitoli (Compatta) */
+.card-chapter-reader {
+  border-radius: 18px;
+  padding: 11px 12px;
+  background: linear-gradient(135deg, #3e5b75 0%, #496b89 100%);
+  color: #f8f9fa;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ccr-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 10px;
+}
+
+.ccr-badge {
+  padding: 3px 8px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-weight: 600;
+}
+
+.ccr-arrows {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(0, 0, 0, 0.22);
+  padding: 2px 7px;
+  border-radius: 9999px;
+}
+
+.ccr-arrow {
+  background: transparent;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.ccr-photo {
+  height: 76px;
+  border-radius: 11px;
+  overflow: hidden;
+  margin-bottom: 8px;
+  background: #243442;
+}
+
+.ccr-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ccr-slider-dock {
+  background: rgba(0, 0, 0, 0.2);
+  padding: 8px 10px;
+  border-radius: 12px;
+}
+
+.ccr-tabs {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 7px;
+}
+
+.ccr-tab {
+  flex: 1;
+  padding: 4px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ccr-tab.active {
+  background: #f1f3f5;
+  color: #26394a;
+}
+
+.ccr-prose-viewport { overflow: hidden; }
+
+.ccr-prose-track {
+  display: flex;
+  transition: transform 0.3s ease;
+}
+
+.ccr-slide { width: 100%; flex-shrink: 0; }
+
+.ccr-slide h4 {
+  font-family: var(--font-titoli);
+  font-size: 13.5px;
+  margin-bottom: 3px;
+}
+
+.ccr-slide p {
+  font-size: 11px;
+  line-height: 1.4;
+  opacity: 0.92;
+}
+
+/* 4. Card Visual Story (Compatta) */
+.card-visual-story {
+  border-radius: 18px;
+  padding: 11px 12px;
+  background: linear-gradient(135deg, #634b6e 0%, #735780 100%);
+  color: #f8f9fa;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.cvs-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 10px;
+}
+
+.cvs-badge {
+  padding: 3px 8px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-weight: 600;
+}
+
+.cvs-slider-box {
+  position: relative;
+  height: 105px;
+  border-radius: 11px;
+  overflow: hidden;
+  background: #36283d;
+}
+
+.cvs-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.35s ease;
+}
+
+.cvs-slide {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+.cvs-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cvs-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px 8px 6px;
+  background: linear-gradient(to top, rgba(20, 16, 24, 0.88), transparent);
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+
+.cvs-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(245, 245, 245, 0.88);
+  color: #222;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.cvs-nav-btn.prev { left: 6px; }
+.cvs-nav-btn.next { right: 6px; }
+
+.cvs-dots {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin: 7px 0 5px;
+}
+
+.cvs-dots .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+}
+
+.cvs-dots .dot.active {
+  width: 18px;
+  background: #ffffff;
+}
+
+.cvs-title {
+  font-family: var(--font-titoli);
+  font-size: 13.5px;
+}`;
+
+    /* =========================================================================
+       JS MODULARE NON-VINCOLANTE (Attiva qualsiasi card presente nell'HTML + Video)
+       ========================================================================= */
+    const BASE_JS = `// =========================================================================
+// SORGENTE VIDEO PRINCIPALE (Inserisci ./tuo-video.mp4, link diretto o YouTube)
+// =========================================================================
+const VIDEO_SORGENTE = "";
+const VIDEO_POSTER = "/assets/images/calligraphy_kanji_ink_1794309609820.jpg";
+
+// Inizializza il video centrale
+(function initVideo() {
+  const palco = document.getElementById("palcoVideo");
+  if (!palco) return;
+
+  const src = (VIDEO_SORGENTE || palco.dataset.video || "").trim();
+  const poster = VIDEO_POSTER || palco.dataset.poster || "";
+
+  if (src && (src.includes("youtube.com") || src.includes("youtu.be"))) {
+    const id = src.includes("v=") ? src.split("v=")[1].split("&")[0] : src.split("/").pop();
+    palco.innerHTML = '<iframe src="https://www.youtube.com/embed/' + id + '" allowfullscreen></iframe>';
+  } else if (src) {
+    palco.innerHTML = '<video controls playsinline poster="' + poster + '"><source src="' + src + '"></video>';
+  } else {
+    palco.innerHTML =
+      '<div class="video-placeholder">' +
+        '<img src="' + poster + '" alt="Copertina lezione" />' +
+        '<div class="video-placeholder-bar">' +
+          '<span>Imposta <code>VIDEO_SORGENTE</code> nel tab JS (es. <code>./lezione.mp4</code> o URL YouTube)</span>' +
+        '</div>' +
+      '</div>';
+  }
+})();
+
+// Attiva automaticamente tutte le card a scorrimento presenti nell'HTML
+document.querySelectorAll(".card-ribbon-marquee").forEach(card => {
+  const btn = card.querySelector(".crm-toggle-btn");
+  const slider = card.querySelector(".crm-text-slider");
+  if (!btn || !slider) return;
+  let pausa = false;
+  btn.addEventListener("click", () => {
+    pausa = !pausa;
+    slider.style.animationPlayState = pausa ? "paused" : "running";
+    btn.textContent = pausa ? "Riavvia" : "Pausa";
+  });
+});
+
+// Attiva automaticamente tutte le card Morphing presenti nell'HTML
+document.querySelectorAll(".card-morphing").forEach(card => {
+  const btns = card.querySelectorAll(".cm-cat-btn");
+  const img = card.querySelector(".cm-photo img");
+  const badge = card.querySelector(".cm-badge");
+  const title = card.querySelector(".cm-title");
+  const deck = card.querySelector(".cm-deck");
+
+  btns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      btns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (btn.dataset.img && img) img.src = btn.dataset.img;
+      if (btn.dataset.badge && badge) badge.textContent = btn.dataset.badge;
+      if (btn.dataset.title && title) title.textContent = btn.dataset.title;
+      if (btn.dataset.deck && deck) deck.textContent = btn.dataset.deck;
+    });
+  });
+});
+
+// Attiva automaticamente tutte le card Capitoli presenti nell'HTML
+document.querySelectorAll(".card-chapter-reader").forEach(card => {
+  const track = card.querySelector(".ccr-prose-track");
+  const tabs = card.querySelectorAll(".ccr-tab");
+  const slides = card.querySelectorAll(".ccr-slide");
+  const counter = card.querySelector(".ccr-counter");
+  const prev = card.querySelector(".ccr-prev");
+  const next = card.querySelector(".ccr-next");
+  if (!track || slides.length === 0) return;
+
+  let cur = 0;
+  const tot = slides.length;
+  const vai = (n) => {
+    cur = (n + tot) % tot;
+    track.style.transform = "translateX(-" + (cur * 100) + "%)";
+    if (counter) counter.textContent = "0" + (cur + 1) + " / 0" + tot;
+    tabs.forEach((t, i) => t.classList.toggle("active", i === cur));
+  };
+
+  if (prev) prev.addEventListener("click", () => vai(cur - 1));
+  if (next) next.addEventListener("click", () => vai(cur + 1));
+  tabs.forEach((t, i) => t.addEventListener("click", () => vai(i)));
+});
+
+// Attiva automaticamente tutte le card Visual Story presenti nell'HTML
+document.querySelectorAll(".card-visual-story").forEach(card => {
+  const track = card.querySelector(".cvs-track");
+  const slides = card.querySelectorAll(".cvs-slide");
+  const dots = card.querySelectorAll(".dot");
+  const counter = card.querySelector(".cvs-counter");
+  const prev = card.querySelector(".cvs-nav-btn.prev");
+  const next = card.querySelector(".cvs-nav-btn.next");
+  if (!track || slides.length === 0) return;
+
+  let cur = 0;
+  const tot = slides.length;
+  const vai = (n) => {
+    cur = (n + tot) % tot;
+    track.style.transform = "translateX(-" + (cur * 100) + "%)";
+    if (counter) counter.textContent = (cur + 1) + " / " + tot;
+    dots.forEach((d, i) => d.classList.toggle("active", i === cur));
+  };
+
+  if (prev) prev.addEventListener("click", () => vai(cur - 1));
+  if (next) next.addEventListener("click", () => vai(cur + 1));
+  dots.forEach((d, i) => d.addEventListener("click", () => vai(i)));
+});`;
+
+    /* =========================================================================
+       SNIPPET HTML COMPATTI E LIBERAMENTE MODIFICABILI
+       ========================================================================= */
+    const HTML_SNIPPETS = {
+      semplice: `    <!-- Card Nota Semplice (modifica o rimuovi liberamente) -->
+    <div class="card-semplice">
+      <div class="etichetta">Regola Grammaticale</div>
+      <h3>Titolo della regola</h3>
+      <p>Scrivi qui una spiegazione breve, un esempio o una nota sulla grafia.</p>
+    </div>`,
+
+      marquee: `    <!-- Card a Scorrimento Compatta -->
+    <div class="card-ribbon-marquee">
+      <div class="crm-top">
+        <span class="crm-badge">Grammatica</span>
+        <span>3 min</span>
+      </div>
+      <div class="crm-body">
+        <div class="crm-avatar">
+          <img src="/assets/images/calligraphy_kanji_ink_1794309609820.jpg" alt="Scrittura" />
+        </div>
+        <div class="crm-marquee-track">
+          <div class="crm-track-header">
+            <span>Regole:</span>
+            <button type="button" class="crm-toggle-btn">Pausa</button>
+          </div>
+          <div class="crm-viewport">
+            <div class="crm-text-slider">
+              <span>Prima regola da ricordare</span><span>✦</span>
+              <span>Seconda regola o eccezione</span><span>✦</span>
+              <span>Prima regola da ricordare</span><span>✦</span>
+              <span>Seconda regola o eccezione</span><span>✦</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="crm-footer">
+        <span>Sintesi rapida</span>
+      </div>
+    </div>`,
+
+      morphing: `    <!-- Card Morphing Compatta -->
+    <div class="card-morphing">
+      <div class="cm-dock">
+        <div class="cm-icons-rail">
+          <button type="button" class="cm-cat-btn active"
+            data-badge="Ideogrammi"
+            data-title="Kanji e Radicali"
+            data-deck="Pittogrammi naturali combinati per formare concetti."
+            data-img="/assets/images/chinese_brush_strokes_1794309626421.jpg">Kanji</button>
+          <button type="button" class="cm-cat-btn"
+            data-badge="Sillabario"
+            data-title="Hiragana"
+            data-deck="Usato per particelle grammaticali e desinenze verbali."
+            data-img="/assets/images/calligraphy_kanji_ink_1794309609820.jpg">Hiragana</button>
+        </div>
+      </div>
+      <div class="cm-photo">
+        <img src="/assets/images/chinese_brush_strokes_1794309626421.jpg" alt="Scrittura" />
+        <span class="cm-badge">Ideogrammi</span>
+      </div>
+      <h3 class="cm-title">Kanji e Radicali</h3>
+      <p class="cm-deck">Pittogrammi naturali combinati per formare concetti.</p>
+    </div>`,
+
+      chapter: `    <!-- Card Capitoli Compatta -->
+    <div class="card-chapter-reader">
+      <div class="ccr-top">
+        <span class="ccr-badge">Sintassi</span>
+        <div class="ccr-arrows">
+          <button type="button" class="ccr-arrow ccr-prev">‹</button>
+          <span class="ccr-counter">01 / 02</span>
+          <button type="button" class="ccr-arrow ccr-next">›</button>
+        </div>
+      </div>
+      <div class="ccr-photo">
+        <img src="/assets/images/western_syntax_quill_1794309626219.jpg" alt="Esempio" />
+      </div>
+      <div class="ccr-slider-dock">
+        <div class="ccr-tabs">
+          <button type="button" class="ccr-tab active">Regola</button>
+          <button type="button" class="ccr-tab">Esempi</button>
+        </div>
+        <div class="ccr-prose-viewport">
+          <div class="ccr-prose-track">
+            <div class="ccr-slide">
+              <h4>Principio Base</h4>
+              <p>Spiegazione sintetica della regola grammaticale.</p>
+            </div>
+            <div class="ccr-slide">
+              <h4>Esempio Pratico</h4>
+              <p>Frase modello con traduzione e analisi.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`,
+
+      visual_story: `    <!-- Card Visual Story Compatta -->
+    <div class="card-visual-story">
+      <div class="cvs-header">
+        <span class="cvs-badge">Sequenza Tratti</span>
+        <span class="cvs-counter">1 / 2</span>
+      </div>
+      <div class="cvs-slider-box">
+        <div class="cvs-track">
+          <div class="cvs-slide">
+            <img src="/assets/images/chinese_brush_strokes_1794309626421.jpg" alt="Passo 1" />
+            <div class="cvs-caption">1. Punto iniziale e tratto orizzontale.</div>
+          </div>
+          <div class="cvs-slide">
+            <img src="/assets/images/calligraphy_kanji_ink_1794309609820.jpg" alt="Passo 2" />
+            <div class="cvs-caption">2. Asse verticale e chiusura del tratto.</div>
+          </div>
+        </div>
+        <button type="button" class="cvs-nav-btn prev">‹</button>
+        <button type="button" class="cvs-nav-btn next">›</button>
+      </div>
+      <div class="cvs-dots">
+        <button type="button" class="dot active"></button>
+        <button type="button" class="dot"></button>
+      </div>
+      <h3 class="cvs-title">Ordine del Pennello</h3>
+    </div>`
+    };
+
+    /* =========================================================================
+       MODELLI BASE PER SINGOLA LINGUA (COMPLETAMENTE MODIFICABILI IN HTML)
+       ========================================================================= */
+    function buildTemplateHtml(linguaLabel, titolo, sottotitolo, videoTitolo, videoDurata, noteHtml, leftHtml, rightHtml, mosaicHtml = "") {
+      return `<div class="pagina">
+  <header class="intestazione">
+    <div class="etichetta-lingua">${linguaLabel}</div>
+    <h1 class="titolo-lezione">${titolo}</h1>
+    <p class="sottotitolo-lezione">${sottotitolo}</p>
+  </header>
+
+  <main class="griglia-principale">
+    <!-- COLONNA SINISTRA (puoi svuotarla, aggiungere o rimuovere qualsiasi blocco) -->
+    <aside class="colonna-card" id="colonna-sinistra">
+${leftHtml}
+    </aside>
+
+    <!-- VIDEO CENTRALE IN PRIMO PIANO -->
+    <section class="palco-video">
+      <div class="video-testata">
+        <span class="video-etichetta">${videoTitolo}</span>
+        <span class="video-durata">${videoDurata}</span>
+      </div>
+      <div class="cornice-video" id="palcoVideo"></div>
+      <div class="note-video">
+${noteHtml}
+      </div>
+    </section>
+
+    <!-- COLONNA DESTRA (puoi svuotarla, aggiungere o rimuovere qualsiasi blocco) -->
+    <aside class="colonna-card" id="colonna-destra">
+${rightHtml}
+    </aside>
+  </main>
+
+  <!-- MOSAICO SOTTO IL VIDEO (aggiungi qui altre card affiancate a griglia) -->
+  <section class="mosaico-card" id="mosaico-sotto">
+${mosaicHtml}
+  </section>
+</div>`;
+    }
+
+    const TEMPLATES = {
+      orientali: {
+        html: buildTemplateHtml(
+          "Lingue Orientali · Giapponese",
+          "L'Ordine dei Tratti e le Particelle Base",
+          "Lezione dedicata alla scrittura del kanji e alla struttura soggetto-oggetto-verbo.",
+          "Esecuzione del carattere 永 (Eternità)",
+          "08:40",
+          `        <div class="nota-box">
+          <h4>Direzione</h4>
+          <p>Dall'alto in basso e da sinistra a destra.</p>
+        </div>
+        <div class="nota-box">
+          <h4>Inclinazione</h4>
+          <p>I tratti orizzontali salgono leggermente (~5°).</p>
+        </div>
+        <div class="nota-box">
+          <h4>Chiusura</h4>
+          <p>Prima l'interno del riquadro, infine la base.</p>
+        </div>`,
+          HTML_SNIPPETS.morphing,
+          HTML_SNIPPETS.chapter
+        ),
+        css: BASE_CSS,
+        js: BASE_JS
+      },
+
+      slave: {
+        html: buildTemplateHtml(
+          "Lingue Slave · Russo",
+          "Alfabeto Cirillico e Logica dei Casi",
+          "Scrittura corsiva, palatalizzazione delle consonanti e declinazioni principali.",
+          "Legature del Cirillico Corsivo",
+          "09:15",
+          `        <div class="nota-box">
+          <h4>6 Casi</h4>
+          <p>Nominativo, Genitivo, Dativo, Accusativo, Strumentale, Prepositivo.</p>
+        </div>
+        <div class="nota-box">
+          <h4>Segno Debole (Ь)</h4>
+          <p>Addolcisce la consonante che lo precede.</p>
+        </div>
+        <div class="nota-box">
+          <h4>Corsivo</h4>
+          <p>Le lettere т, г, д cambiano forma a mano.</p>
+        </div>`,
+          `    <div class="card-ribbon-marquee">
+      <div class="crm-top">
+        <span class="crm-badge">Casi Slavi</span>
+        <span>3 min</span>
+      </div>
+      <div class="crm-body">
+        <div class="crm-avatar">
+          <img src="/assets/images/cyrillic_manuscript_gold_1794309662247.jpg" alt="Cirillico" />
+        </div>
+        <div class="crm-marquee-track">
+          <div class="crm-track-header">
+            <span>Regole:</span>
+            <button type="button" class="crm-toggle-btn">Pausa</button>
+          </div>
+          <div class="crm-viewport">
+            <div class="crm-text-slider">
+              <span>Nominativo: soggetto (кто? что?)</span><span>✦</span>
+              <span>Genitivo: possesso e negazione (нет)</span><span>✦</span>
+              <span>Strumentale: mezzo o compagnia con с</span><span>✦</span>
+              <span>Nominativo: soggetto (кто? что?)</span><span>✦</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="crm-footer"><span>Flessione nominale</span></div>
+    </div>`,
+          `    <div class="card-semplice">
+      <div class="etichetta">Aspetto Verbale</div>
+      <h3>Imperfettivo vs Perfettivo</h3>
+      <p><strong>читать</strong> (azione in corso o abituale) rispetto a <strong>прочитать</strong> (azione portata a termine).</p>
+    </div>`
+        ),
+        css: BASE_CSS.replace("#525b65", "#4c5461").replace("#414852", "#3c434e"),
+        js: BASE_JS.replace("calligraphy_kanji_ink_1794309609820.jpg", "cyrillic_manuscript_gold_1794309662247.jpg")
+      },
+
+      occidentali: {
+        html: buildTemplateHtml(
+          "Lingue Occidentali · Italiano",
+          "Architettura del Periodo e Scrittura Italica",
+          "Uso del congiuntivo nelle subordinate e ritmo della grafia cancelleresca.",
+          "Concordanza dei Tempi e Tratto della Penna",
+          "11:20",
+          `        <div class="nota-box">
+          <h4>Indicativo</h4>
+          <p>Certezza, constatazione oggettiva e realtà.</p>
+        </div>
+        <div class="nota-box">
+          <h4>Congiuntivo</h4>
+          <p>Ipotesi, dubbio, desiderio o punto di vista.</p>
+        </div>
+        <div class="nota-box">
+          <h4>Cancelleresca</h4>
+          <p>Inclinazione regolare di 7°-10° e legature fluide.</p>
+        </div>`,
+          HTML_SNIPPETS.chapter,
+          `    <div class="card-semplice">
+      <div class="etichetta">Punteggiatura</div>
+      <h3>Soggetto e Predicato</h3>
+      <p>La virgola non separa mai il soggetto dal verbo, salvo in presenza di un inciso delimitato da due virgole.</p>
+    </div>`
+        ),
+        css: BASE_CSS.replace("#525b65", "#6c655e").replace("#414852", "#57514b"),
+        js: BASE_JS.replace("calligraphy_kanji_ink_1794309609820.jpg", "western_syntax_quill_1794309626219.jpg")
+      },
+
+      vuoto: {
+        html: buildTemplateHtml(
+          "Lezione · Base Pulita",
+          "Titolo della Lezione",
+          "Aggiungi o rimuovi card liberamente ai lati del video.",
+          "Video Principale",
+          "05:00",
+          `        <div class="nota-box">
+          <h4>Nota 1</h4>
+          <p>Prima osservazione sintetica.</p>
+        </div>
+        <div class="nota-box">
+          <h4>Nota 2</h4>
+          <p>Seconda osservazione o esempio.</p>
+        </div>`,
+          "",
+          ""
+        ),
+        css: BASE_CSS,
+        js: BASE_JS
+      }
+    };
+
+    /* =========================================================================
+       STATO EDITOR & PERSISTENZA
+       ========================================================================= */
+    const STORAGE_KEY = "LINGUAFORGE_WORKSPACE_V3";
+    let state = {
+      activeTab: "html",
+      template: "orientali",
+      html: TEMPLATES.orientali.html,
+      css: TEMPLATES.orientali.css,
+      js: TEMPLATES.orientali.js
+    };
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed.html === "string" && typeof parsed.css === "string" && typeof parsed.js === "string") {
+          state = { ...state, ...parsed };
+        }
+      }
+    } catch (_) {}
+
+    const localMediaRegistry = [];
+    const codeEditor = document.getElementById("codeEditor");
+    const lineNumbers = document.getElementById("lineNumbers");
+    const previewFrame = document.getElementById("previewFrame");
+    const errorBar = document.getElementById("previewErrorBar");
+    const errorMsg = document.getElementById("previewErrorMsg");
+    const autoUpdateCheck = document.getElementById("autoUpdateCheck");
+    let previewTimer = null;
+
+    function showToast(msg) {
+      const t = document.getElementById("toastNotice");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function updateLineNumbers() {
+      const lines = codeEditor.value.split("\n").length;
+      let out = "";
+      for (let i = 1; i <= lines; i++) out += i + "\n";
+      lineNumbers.textContent = out;
+      document.getElementById("editorCursorInfo").textContent = `Tab: ${state.activeTab.toUpperCase()} · Righe: ${lines}`;
+    }
+
+    function switchTab(tab) {
+      state[state.activeTab] = codeEditor.value;
+      state.activeTab = tab;
+      document.querySelectorAll(".code-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      codeEditor.value = state[tab];
+      codeEditor.scrollTop = 0;
+      lineNumbers.scrollTop = 0;
+      updateLineNumbers();
+      saveState();
+    }
+
+    function resolveLocalMediaInString(str) {
+      let result = str;
+      localMediaRegistry.forEach(item => {
+        const escaped = item.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const pattern = new RegExp(`(["'\`])(?:\\./)?${escaped}\\1`, "g");
+        result = result.replace(pattern, `$1${item.blobUrl}$1`);
+      });
+      return result;
+    }
+
+    function buildFullHtmlDocument(forDownload = false) {
+      state[state.activeTab] = codeEditor.value;
+      let htmlPart = state.html;
+      let cssPart = state.css;
+      let jsPart = state.js;
+
+      if (!forDownload) {
+        htmlPart = resolveLocalMediaInString(htmlPart);
+        cssPart = resolveLocalMediaInString(cssPart);
+        jsPart = resolveLocalMediaInString(jsPart);
+      }
+
+      const errorBridge = forDownload ? "" : `
+  <script>
+    window.onerror = function(msg, src, line) {
+      parent.postMessage({ type: "preview-error", message: msg + " (riga " + line + ")" }, "*");
+    };
+  <\/script>`;
+
+      return `<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lezione Linguistica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Lora:wght@400;600&family=Noto+Serif+JP:wght@400;600&family=Noto+Serif:wght@400;600&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+${cssPart}
+  </style>
+</head>
+<body>
+${htmlPart}
+${errorBridge}
+  <script>
+${jsPart}
+  <\/script>
+</body>
+</html>`;
+    }
+
+    function renderPreview() {
+      errorBar.classList.remove("visible");
+      previewFrame.srcdoc = buildFullHtmlDocument(false);
+    }
+
+    function schedulePreview() {
+      state[state.activeTab] = codeEditor.value;
+      saveState();
+      updateLineNumbers();
+      if (!autoUpdateCheck.checked) return;
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(renderPreview, 300);
+    }
+
+    codeEditor.addEventListener("input", schedulePreview);
+    codeEditor.addEventListener("scroll", () => { lineNumbers.scrollTop = codeEditor.scrollTop; });
+
+    codeEditor.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const start = codeEditor.selectionStart;
+        const end = codeEditor.selectionEnd;
+        codeEditor.value = codeEditor.value.substring(0, start) + "  " + codeEditor.value.substring(end);
+        codeEditor.selectionStart = codeEditor.selectionEnd = start + 2;
+        schedulePreview();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        state[state.activeTab] = codeEditor.value;
+        saveState();
+        renderPreview();
+        showToast("Codice salvato e anteprima aggiornata");
+      }
+    });
+
+    document.querySelectorAll(".code-tab").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("runPreviewBtn").addEventListener("click", () => {
+      renderPreview();
+      showToast("Anteprima aggiornata");
+    });
+
+    document.getElementById("copyTabCodeBtn").addEventListener("click", () => {
+      navigator.clipboard.writeText(codeEditor.value);
+      showToast(`Codice ${state.activeTab.toUpperCase()} copiato`);
+    });
+
+    document.getElementById("resetTemplateBtn").addEventListener("click", () => {
+      const tpl = TEMPLATES[state.template] || TEMPLATES.orientali;
+      state.html = tpl.html;
+      state.css = tpl.css;
+      state.js = tpl.js;
+      codeEditor.value = state[state.activeTab];
+      updateLineNumbers();
+      saveState();
+      renderPreview();
+      showToast("Modello ripristinato");
+    });
+
+    document.getElementById("templateSelector").addEventListener("change", (e) => {
+      const key = e.target.value;
+      if (!TEMPLATES[key]) return;
+      state.template = key;
+      state.html = TEMPLATES[key].html;
+      state.css = TEMPLATES[key].css;
+      state.js = TEMPLATES[key].js;
+      codeEditor.value = state[state.activeTab];
+      updateLineNumbers();
+      saveState();
+      renderPreview();
+      e.target.value = "";
+      showToast("Modello caricato");
+    });
+
+    document.querySelectorAll(".view-switch-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".view-switch-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const ws = document.getElementById("workspace");
+        ws.classList.remove("mode-editor", "mode-preview");
+        if (btn.dataset.view === "editor") ws.classList.add("mode-editor");
+        if (btn.dataset.view === "preview") ws.classList.add("mode-preview");
+      });
+    });
+
+    document.getElementById("viewportSelect").addEventListener("change", (e) => {
+      const val = e.target.value;
+      const wrap = document.getElementById("previewStageWrap");
+      document.getElementById("previewSizeLabel").textContent = `(${val})`;
+      if (val === "100%") {
+        wrap.classList.remove("framed");
+        previewFrame.style.width = "100%";
+      } else {
+        wrap.classList.add("framed");
+        previewFrame.style.width = val;
+      }
+    });
+
+    const resizer = document.getElementById("splitResizer");
+    const editorPane = document.querySelector(".editor-pane");
+    let isResizing = false;
+
+    resizer.addEventListener("mousedown", () => {
+      isResizing = true;
+      resizer.classList.add("dragging");
+      previewFrame.style.pointerEvents = "none";
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!isResizing) return;
+      const pct = (e.clientX / window.innerWidth) * 100;
+      if (pct > 20 && pct < 78) editorPane.style.width = pct + "%";
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (!isResizing) return;
+      isResizing = false;
+      resizer.classList.remove("dragging");
+      previewFrame.style.pointerEvents = "auto";
+    });
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "preview-error") {
+        errorMsg.textContent = "Errore JS: " + e.data.message;
+        errorBar.classList.add("visible");
+      }
+    });
+
+    document.getElementById("dismissErrorBtn").addEventListener("click", () => {
+      errorBar.classList.remove("visible");
+    });
+
+    document.getElementById("downloadHtmlBtn").addEventListener("click", () => {
+      const fullDoc = buildFullHtmlDocument(true);
+      const blob = new Blob([fullDoc], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lezione-${state.template || "lingua"}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("File HTML scaricato!");
+    });
+
+    /* Modali */
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    document.querySelectorAll("[data-close]").forEach(el => {
+      el.addEventListener("click", () => closeModal(el.dataset.close));
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach(bd => {
+      bd.addEventListener("click", (e) => {
+        if (e.target === bd) bd.classList.remove("open");
+      });
+    });
+
+    document.getElementById("openMediaBtn").addEventListener("click", () => openModal("mediaModal"));
+    document.getElementById("openSnippetsBtn").addEventListener("click", () => openModal("snippetsModal"));
+    document.getElementById("openStyleHelperBtn").addEventListener("click", () => openModal("styleModal"));
+
+    /* Media Locali */
+    document.getElementById("localMediaInput").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        const blobUrl = URL.createObjectURL(file);
+        const isVideo = file.type.startsWith("video/");
+        const entry = {
+          name: file.name,
+          size: (file.size / 1024).toFixed(0) + " KB",
+          isVideo,
+          blobUrl,
+          dataUrl: null
+        };
+        if (!isVideo || file.size < 4 * 1024 * 1024) {
+          const reader = new FileReader();
+          reader.onload = (ev) => { entry.dataUrl = ev.target.result; };
+          reader.readAsDataURL(file);
+        }
+        localMediaRegistry.unshift(entry);
+      });
+      renderMediaList();
+      renderPreview();
+      e.target.value = "";
+    });
+
+    function renderMediaList() {
+      const list = document.getElementById("localMediaList");
+      if (localMediaRegistry.length === 0) {
+        list.innerHTML = `<div style="font-size:12px; color:var(--studio-muted); text-align:center; padding:8px;">Nessun file locale caricato in questa sessione.</div>`;
+        return;
+      }
+      list.innerHTML = localMediaRegistry.map((m, i) => `
+        <div class="media-item">
+          ${m.isVideo ? `<div class="media-thumb">🎬</div>` : `<img class="media-thumb" src="${m.blobUrl}" alt="${m.name}" />`}
+          <div class="media-info">
+            <div class="media-name">${m.name}</div>
+            <div class="media-meta">${m.isVideo ? "Video Locale" : "Immagine Locale"} · ${m.size}</div>
+          </div>
+          <div class="media-actions">
+            <button class="ui-btn" onclick="copyMediaPath(${i}, 'relative')">Copia ./nome</button>
+            ${!m.isVideo ? `<button class="ui-btn ui-btn-primary" onclick="copyMediaPath(${i}, 'data')">Copia Incorporata</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.copyMediaPath = function(idx, mode) {
+      const item = localMediaRegistry[idx];
+      if (!item) return;
+      if (mode === "data" && item.dataUrl) {
+        navigator.clipboard.writeText(item.dataUrl);
+        showToast("Immagine incorporata (DataURL) copiata!");
+      } else {
+        navigator.clipboard.writeText("./" + item.name);
+        showToast(`Copiato ./${item.name} — pronto per l'anteprima!`);
+      }
+    };
+
+    /* Inserimento o copia diretta di HTML card */
+    window.copyHtmlCard = function(type) {
+      const snippet = HTML_SNIPPETS[type];
+      if (!snippet) return;
+      navigator.clipboard.writeText(snippet);
+      showToast("Codice HTML card copiato!");
+    };
+
+    window.insertHtmlCard = function(type, zone) {
+      const snippet = HTML_SNIPPETS[type];
+      if (!snippet) return;
+
+      state[state.activeTab] = codeEditor.value;
+      const targetId =
+        zone === "sinistra" ? 'id="colonna-sinistra">' :
+        zone === "destra" ? 'id="colonna-destra">' :
+        'id="mosaico-sotto">';
+
+      const idx = state.html.indexOf(targetId);
+
+      if (idx !== -1) {
+        const insertPos = idx + targetId.length;
+        state.html = state.html.slice(0, insertPos) + "\n" + snippet + state.html.slice(insertPos);
+        if (state.activeTab === "html") {
+          codeEditor.value = state.html;
+          updateLineNumbers();
+        } else {
+          switchTab("html");
+        }
+        saveState();
+        renderPreview();
+        closeModal("snippetsModal");
+        const label = zone === "mosaico" ? "mosaico sotto al video" : `colonna ${zone}`;
+        showToast(`Card aggiunta nel ${label}`);
+      } else {
+        navigator.clipboard.writeText(snippet);
+        showToast("Sezione non trovata nell'HTML: codice copiato negli appunti!");
+      }
+    };
+
+    /* Colori & Font */
+    const BG_PRESETS = {
+      mineral: "linear-gradient(145deg, #525b65 0%, #414852 100%)",
+      greige: "linear-gradient(145deg, #736c64 0%, #5e5750 100%)",
+      sage: "linear-gradient(145deg, #526058 0%, #424e47 100%)",
+      clay: "linear-gradient(145deg, #6b5550 0%, #574440 100%)",
+      dusk: "linear-gradient(145deg, #4c586b 0%, #3d4757 100%)"
+    };
+
+    document.getElementById("applyCssTokensBtn").addEventListener("click", () => {
+      state[state.activeTab] = codeEditor.value;
+      const bg = BG_PRESETS[document.getElementById("styleBgPreset").value];
+      const fTitle = document.getElementById("styleTitleFont").value;
+      const fBody = document.getElementById("styleBodyFont").value;
+
+      let css = state.css;
+      css = css.replace(/--sfondo-pagina:\s*[^;]+;/, `--sfondo-pagina: ${bg};`);
+      css = css.replace(/--font-titoli:\s*[^;]+;/, `--font-titoli: ${fTitle};`);
+      css = css.replace(/--font-testo:\s*[^;]+;/, `--font-testo: ${fBody};`);
+
+      state.css = css;
+      if (state.activeTab === "css") {
+        codeEditor.value = css;
+        updateLineNumbers();
+      }
+      saveState();
+      renderPreview();
+      closeModal("styleModal");
+      showToast("Colori e font aggiornati nel tab CSS");
+    });
+
+    switchTab(state.activeTab);
+    renderPreview();
+  </script>
+</body>
+</html>

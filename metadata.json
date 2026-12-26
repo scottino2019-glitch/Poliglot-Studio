@@ -1,0 +1,6 @@
+{
+  "name": "Polyglot Studio - Portale Linguistico & Mini Builder",
+  "description": "Portale multimediale con video centrale e card interattive per lezioni di grammatica e scrittura (lingue orientali, occidentali e slave), configurabile via JSON con mini-builder integrato.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
