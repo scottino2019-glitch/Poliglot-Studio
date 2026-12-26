@@ -1,0 +1,2718 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polyglot Studio · Portale Lezioni di Grammatica & Mini Builder</title>
+  <meta name="description" content="Portale linguistico multimediale con video centrale e card didattiche interattive (orientali, occidentali, slave), facilmente personalizzabile con mini builder integrato." />
+
+  <!-- Google Fonts: tipografie eleganti e riposanti -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Serif+JP:wght@400;600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       TAVOLOZZE RIPOSANTI ("Né troppo scuro né troppo chiaro - Zero bagliore accecante")
+       I toni sono caldi, accademici, satinati, con contrasto naturale e morbido.
+       ========================================================================== */
+    :root {
+      --font-display: "Playfair Display", Georgia, serif;
+      --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+      /* Palette 1: Pergamena Calda & Lino (Default - riposante, calda, zero abbagliamento) */
+      --page-bg: #4a5563;
+      --page-bg-gradient: radial-gradient(circle at 50% 15%, #596575 0%, #475260 60%, #3a4450 100%);
+      --surface-shell: rgba(30, 39, 51, 0.55);
+      --surface-border: rgba(255, 255, 255, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --accent-warm: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --card-inner-bg: rgba(20, 27, 38, 0.45);
+    }
+
+    [data-theme="parchment"] {
+      /* Palette 2: Sabbia & Pergamena Chiaro-Media Calda */
+      --page-bg: #827668;
+      --page-bg-gradient: radial-gradient(circle at 50% 15%, #918576 0%, #7d7163 60%, #685d51 100%);
+      --surface-shell: rgba(58, 49, 40, 0.55);
+      --surface-border: rgba(255, 255, 255, 0.2);
+      --text-main: #ffffff;
+      --text-muted: #e5ded6;
+      --accent-warm: #fbbf24;
+      --accent-glow: rgba(251, 191, 36, 0.25);
+      --card-inner-bg: rgba(43, 35, 28, 0.45);
+    }
+
+    [data-theme="terracotta"] {
+      /* Palette 3: Argilla Terracotta Vellutata */
+      --page-bg: #6e4e46;
+      --page-bg-gradient: radial-gradient(circle at 50% 15%, #7d5950 0%, #684841 60%, #543933 100%);
+      --surface-shell: rgba(48, 30, 26, 0.55);
+      --surface-border: rgba(255, 255, 255, 0.18);
+      --text-main: #ffffff;
+      --text-muted: #eedbd7;
+      --accent-warm: #fb923c;
+      --accent-glow: rgba(251, 146, 60, 0.25);
+      --card-inner-bg: rgba(38, 22, 19, 0.45);
+    }
+
+    [data-theme="sage"] {
+      /* Palette 4: Salvia Accademica & Tè Verde */
+      --page-bg: #4f6358;
+      --page-bg-gradient: radial-gradient(circle at 50% 15%, #5c7467 0%, #4c6055 60%, #3c4d44 100%);
+      --surface-shell: rgba(29, 41, 35, 0.55);
+      --surface-border: rgba(255, 255, 255, 0.18);
+      --text-main: #ffffff;
+      --text-muted: #d9e6df;
+      --accent-warm: #34d399;
+      --accent-glow: rgba(52, 211, 153, 0.25);
+      --card-inner-bg: rgba(22, 33, 27, 0.45);
+    }
+
+    [data-theme="indigo"] {
+      /* Palette 5: Ardesia Notturna & Indaco */
+      --page-bg: #474f67;
+      --page-bg-gradient: radial-gradient(circle at 50% 15%, #535c78 0%, #434a61 60%, #343a4e 100%);
+      --surface-shell: rgba(27, 32, 47, 0.55);
+      --surface-border: rgba(255, 255, 255, 0.18);
+      --text-main: #ffffff;
+      --text-muted: #d6dbed;
+      --accent-warm: #a78bfa;
+      --accent-glow: rgba(167, 139, 250, 0.25);
+      --card-inner-bg: rgba(20, 24, 38, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--page-bg-gradient);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      padding-bottom: 70px;
+      position: relative;
+    }
+
+    .container {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ==========================================================================
+       BARRA DI CONTROLLO PRINCIPALE (INTUITIVA, CHIARA, SENZA CONFUSIONE)
+       ========================================================================== */
+    .top-control-bar {
+      margin-top: 14px;
+      margin-bottom: 20px;
+      background: var(--surface-shell);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--surface-border);
+      border-radius: 20px;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .brand-text h1 {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Switch Modalità: Lettura vs Modifica Visiva */
+    .mode-switch-dock {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      padding: 7px 15px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn:hover {
+      color: #ffffff;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: #111827;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    }
+
+    .actions-dock {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-select {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .ctrl-select option {
+      background: #1e293b;
+      color: #ffffff;
+    }
+
+    .btn-action-primary {
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-action-primary:hover {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      transform: translateY(-1px);
+    }
+
+    .btn-action-secondary {
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-action-secondary:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* ==========================================================================
+       BANNER NOTIFICA MODALITÀ MODIFICA ATTIVA
+       ========================================================================== */
+    .builder-active-banner {
+      display: none;
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.4) 0%, rgba(56, 189, 248, 0.2) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 16px;
+      padding: 10px 18px;
+      margin-bottom: 20px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .builder-active-banner.visible {
+      display: flex;
+    }
+
+    /* Filtri per Lingue (Orientali, Occidentali, Slave) */
+    .filter-tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      width: fit-content;
+    }
+
+    .filter-tab {
+      padding: 6px 14px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-tab:hover {
+      color: #fff;
+    }
+
+    .filter-tab.active {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       GRIGLIA PRINCIPALE A 3 COLONNE (CARD SX - VIDEO CENTRALE - CARD DX)
+       ========================================================================== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 350px 1fr 350px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 1280px) {
+      .main-grid {
+        grid-template-columns: 320px 1fr 320px;
+        gap: 16px;
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .col-left, .col-right {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 18px;
+      }
+    }
+
+    .col-left, .col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Casella Aggiungi Card in modalità Modifica */
+    .add-card-slot {
+      display: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px dashed rgba(255, 255, 255, 0.25);
+      border-radius: 28px;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    body.builder-mode .add-card-slot {
+      display: block;
+    }
+
+    .add-card-slot:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--accent-warm);
+    }
+
+    .add-card-slot span {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Barra di controllo sopra ogni card in modalità builder */
+    .card-builder-toolbar {
+      display: none;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 12px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    body.builder-mode .card-builder-toolbar {
+      display: flex;
+    }
+
+    .cbt-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .cbt-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .cbt-btn.delete {
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.3);
+    }
+
+    /* ==========================================================================
+       IL VIDEO CENTRALE IN PRIMO PIANO
+       ========================================================================== */
+    .central-video-stage {
+      background: var(--surface-shell);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--surface-border);
+      border-radius: 32px;
+      padding: 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      position: sticky;
+      top: 16px;
+    }
+
+    .video-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .video-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent-warm);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .video-title {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-top: 4px;
+      margin-bottom: 6px;
+    }
+
+    .video-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .video-frame-box {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9.5;
+      background: #090d16;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      margin-bottom: 14px;
+    }
+
+    .video-frame-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .video-hud {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 70%, transparent 100%);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .vh-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .vh-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .vh-track {
+      flex: 1;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 9999px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .vh-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 30%;
+      background: var(--accent-warm);
+      border-radius: 9999px;
+    }
+
+    .vh-time {
+      font-size: 11px;
+      font-family: monospace;
+      color: #e2e8f0;
+    }
+
+    .vh-speed {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+    }
+
+    /* Playlist Lezioni Video */
+    .video-pills-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .v-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .v-pill:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .v-pill.active {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.4);
+      color: #fff;
+    }
+
+    /* Note Didattiche sotto il video */
+    .didactic-cards-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: var(--card-inner-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .didactic-cards-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .d-box {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .d-box h4 {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-warm);
+      margin-bottom: 3px;
+    }
+
+    .d-box p {
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       LE 4 CARD DIDATTICHE CON COLORI MORBIDI E RIPOSANTI (ZERO ACCECAMENTO)
+       ========================================================================== */
+
+    /* 1. Card a Scorrimento / Ribbon Marquee */
+    .card-ribbon-marquee {
+      width: 100%;
+      border-radius: 32px;
+      padding: 18px;
+      background: linear-gradient(135deg, #7c2d37 0%, #993846 50%, #b34a59 100%);
+      color: #ffffff;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .crm-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .crm-badge {
+      padding: 5px 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .crm-live-pill {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 4px 8px;
+      border-radius: 9999px;
+    }
+
+    .crm-body {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 10px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      margin-bottom: 12px;
+    }
+
+    .crm-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .crm-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .crm-marquee-track {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .crm-track-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 3px;
+    }
+
+    .crm-toggle-btn {
+      background: transparent;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .crm-viewport {
+      overflow: hidden;
+      white-space: nowrap;
+      width: 100%;
+      height: 26px;
+      display: flex;
+      align-items: center;
+    }
+
+    .crm-text-slider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      animation: crmMarquee 18s linear infinite;
+    }
+
+    .crm-text-slider .sep {
+      opacity: 0.6;
+      font-size: 10px;
+    }
+
+    .crm-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+    }
+
+    .crm-action-link {
+      background: #ffffff;
+      color: #7c2d37;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      font-size: 11px;
+    }
+
+    @keyframes crmMarquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* 2. Card Morphing con Dock Icone */
+    .card-morphing {
+      width: 100%;
+      border-radius: 32px;
+      padding: 18px;
+      background: linear-gradient(135deg, #245e4f 0%, #2f7a67 50%, #3e947e 100%);
+      color: #ffffff;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: background 0.4s ease;
+    }
+
+    .cm-dock {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 8px 10px;
+      border-radius: 18px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .cm-dock-title {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 4px;
+    }
+
+    .cm-icons-rail {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .cm-cat-btn {
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .cm-cat-btn.active {
+      background: #ffffff;
+      color: #111;
+    }
+
+    .cm-photo {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .cm-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.3s;
+    }
+
+    .cm-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(0, 0, 0, 0.65);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .cm-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .cm-deck {
+      font-size: 11px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .cm-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 11px;
+    }
+
+    .cm-action-btn {
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: #ffffff;
+      color: #111;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    /* 3. Card Capitoli / Slider Paragrafi */
+    .card-chapter-reader {
+      width: 100%;
+      border-radius: 32px;
+      padding: 18px;
+      background: linear-gradient(135deg, #1e4b6e 0%, #296491 50%, #367db5 100%);
+      color: #ffffff;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .ccr-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .ccr-badge {
+      padding: 5px 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .ccr-arrows {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 3px 8px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-family: monospace;
+    }
+
+    .ccr-arrow {
+      background: transparent;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      padding: 0 3px;
+    }
+
+    .ccr-photo {
+      position: relative;
+      height: 120px;
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .ccr-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ccr-photo-tag {
+      position: absolute;
+      bottom: 6px;
+      left: 10px;
+      font-size: 10px;
+      color: #a5f3fc;
+      font-weight: 600;
+    }
+
+    .ccr-slider-dock {
+      background: rgba(0, 0, 0, 0.25);
+      padding: 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      margin-bottom: 12px;
+    }
+
+    .ccr-tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ccr-tab {
+      flex: 1;
+      padding: 5px;
+      border-radius: 8px;
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ccr-tab.active {
+      background: #ffffff;
+      color: #1e4b6e;
+    }
+
+    .ccr-prose-viewport {
+      overflow: hidden;
+    }
+
+    .ccr-prose-track {
+      display: flex;
+      transition: transform 0.35s ease-out;
+    }
+
+    .ccr-slide {
+      width: 100%;
+      flex-shrink: 0;
+      padding-right: 6px;
+      box-sizing: border-box;
+    }
+
+    .ccr-slide .eyebrow {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #93c5fd;
+      margin-bottom: 2px;
+    }
+
+    .ccr-slide h4 {
+      font-family: var(--font-display);
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .ccr-slide p {
+      font-size: 11px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .ccr-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+    }
+
+    .ccr-btn {
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: #ffffff;
+      color: #1e4b6e;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    /* 4. Card Visual Story / Sequenza Fotografica */
+    .card-visual-story {
+      width: 100%;
+      border-radius: 32px;
+      padding: 16px;
+      background: linear-gradient(180deg, #5b3266 0%, #753b82 50%, #8c4b99 100%);
+      color: #ffffff;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .cvs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .cvs-badge {
+      padding: 5px 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .cvs-counter {
+      padding: 3px 8px;
+      border-radius: 9999px;
+      background: rgba(0, 0, 0, 0.3);
+      font-size: 10px;
+      font-family: monospace;
+      font-weight: 700;
+    }
+
+    .cvs-slider-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .cvs-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.4s ease-out;
+    }
+
+    .cvs-slide {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      flex-shrink: 0;
+    }
+
+    .cvs-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cvs-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 16px 12px 8px;
+      background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+      font-size: 11px;
+      line-height: 1.4;
+      color: #ffffff;
+    }
+
+    .cvs-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      color: #111;
+      border: none;
+      font-size: 16px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .cvs-nav-btn.prev { left: 8px; }
+    .cvs-nav-btn.next { right: 8px; }
+
+    .cvs-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .cvs-dots .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.35);
+      border: none;
+      cursor: pointer;
+    }
+
+    .cvs-dots .dot.active {
+      width: 22px;
+      background: #ffffff;
+    }
+
+    .cvs-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .cvs-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 11px;
+    }
+
+    .cvs-link {
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       MODALE MODIFICA / CREA CARD (CHIARA, CON ANTEPRIME E SENZA LIMITI)
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 25, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card-editor {
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      color: #fff;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .mce-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .mce-head h2 {
+      font-family: var(--font-display);
+      font-size: 18px;
+    }
+
+    .close-modal-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    /* Selezione Tipo Card Visiva */
+    .card-type-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .card-type-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .card-type-card:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .card-type-card.selected {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .card-type-card h4 {
+      font-size: 13px;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+
+    .card-type-card p {
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.3;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .input-field {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 8px 12px;
+      color: #ffffff;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: #38bdf8;
+    }
+
+    textarea.input-field {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    /* Modale JSON */
+    .json-modal-box {
+      background: #111827;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 720px;
+      padding: 24px;
+      color: #fff;
+    }
+
+    .json-editor-area {
+      width: 100%;
+      height: 380px;
+      background: #030712;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      color: #38bdf8;
+      font-family: monospace;
+      font-size: 12px;
+      padding: 14px;
+      outline: none;
+      resize: none;
+    }
+  </style>
+</head>
+<body data-theme="slate">
+
+  <div class="container">
+
+    <!-- =========================================================================
+         BARRA PRINCIPALE: MODALITÀ STUDIO, PRESET IMMEDIATI, COLORI & COPIE
+         ========================================================================= -->
+    <header class="top-control-bar">
+      <!-- Identità Brand -->
+      <div class="brand-section">
+        <div class="brand-emblem" id="brandLogo">🈴</div>
+        <div class="brand-text">
+          <h1 id="brandTitle">POLYGLOT STUDIO</h1>
+          <p id="brandSubtitle">Grammatica & Scrittura Orientale, Occidentale e Slava</p>
+        </div>
+      </div>
+
+      <!-- Switch Intuitivo Modalità (Lettura vs Modifica Visiva) -->
+      <div class="mode-switch-dock">
+        <button class="mode-btn active" id="btnModeView">
+          <span>👁️ Anteprima Sito</span>
+        </button>
+        <button class="mode-btn" id="btnModeEdit">
+          <span>✏️ Modifica Visiva (Builder)</span>
+        </button>
+      </div>
+
+      <!-- Controlli Rapidi: Colore Sfondo, Preset e Download -->
+      <div class="actions-dock">
+        <!-- Preset Veloci di Pagina (1 Clic) -->
+        <select class="ctrl-select" id="presetSelect" title="Carica una pagina tematica pronta con 1 clic">
+          <option value="">⚡ Scegli Pagina Pronta...</option>
+          <option value="orientali">🎌 Solo Lingue Orientali (Kanji & Calligrafia)</option>
+          <option value="slave">🪆 Solo Lingue Slave (Cirillico & Casi)</option>
+          <option value="occidentali">🏛️ Solo Lingue Occidentali (Congiuntivo & Sintassi)</option>
+          <option value="misto">🌐 Pagina Completa (Trittico Tutte le Lingue)</option>
+        </select>
+
+        <!-- Tavolozza Sfondo Riposante -->
+        <select class="ctrl-select" id="themeSelect" title="Colore di sfondo né troppo chiaro né troppo scuro">
+          <option value="slate">Ardesia Vellutata (Riposante)</option>
+          <option value="parchment">Sabbia & Pergamena (Calda)</option>
+          <option value="terracotta">Argilla Terracotta (Morbida)</option>
+          <option value="sage">Salvia Accademica (Zen)</option>
+          <option value="indigo">Indaco Notturno (Profondo)</option>
+        </select>
+
+        <!-- Font Titoli -->
+        <select class="ctrl-select" id="fontSelect" title="Font per i titoli">
+          <option value="Playfair Display">Serif: Playfair</option>
+          <option value="Cinzel">Epigrafico: Cinzel</option>
+          <option value="Noto Serif">Classico: Noto Serif</option>
+          <option value="Plus Jakarta Sans">Moderno: Jakarta Sans</option>
+        </select>
+
+        <!-- Mostra JSON Diretto -->
+        <button class="btn-action-secondary" id="openJsonModalBtn" title="Visualizza o incolla configurazione JSON">
+          <span>💻 JSON</span>
+        </button>
+
+        <!-- Scarica File HTML Singolo -->
+        <button class="btn-action-primary" id="downloadHtmlBtn" title="Scarica questo singolo file HTML autonomo">
+          <span>📥 Scarica File HTML</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- BANNER MODALITÀ MODIFICA ATTIVA (Istruzione chiara e intuitiva) -->
+    <div class="builder-active-banner" id="builderBanner">
+      <div>
+        <strong>✏️ Modalità Modifica Visiva Attiva:</strong> Puoi modificare ogni card cliccando sul tasto <em>"✏️ Modifica"</em> sopra di essa, spostarla a destra/sinistra o aggiungerne di nuove nei box tratteggiati!
+      </div>
+      <button class="btn-action-secondary" id="exitEditModeBtn" style="padding:4px 10px; font-size:11px;">Termina Modifiche</button>
+    </div>
+
+    <!-- FILTRI CATEGORIA LINGUISTICA -->
+    <div class="filter-tabs-bar" id="categoryFilterBar">
+      <button class="filter-tab active" data-filter="all">🌐 Tutte le Lingue</button>
+      <button class="filter-tab" data-filter="orientali">🎌 Orientali</button>
+      <button class="filter-tab" data-filter="occidentali">🏛️ Occidentali</button>
+      <button class="filter-tab" data-filter="slave">🪆 Slave</button>
+    </div>
+
+    <!-- =========================================================================
+         PALCO CENTRALE A 3 COLONNE
+         ========================================================================= -->
+    <main class="main-grid">
+
+      <!-- COLONNA SINISTRA (CARD) -->
+      <section class="col-left" id="cardsLeft">
+        <!-- Renderizzato via JS -->
+      </section>
+
+      <!-- PALCO CENTRALE (VIDEO IN PRIMO PIANO) -->
+      <section class="central-video-stage" id="videoHeroStage">
+        <!-- Barra Modifica Video in modalità Builder -->
+        <div class="card-builder-toolbar" style="margin-bottom:12px;">
+          <span>🎬 Controllo Palco Video</span>
+          <button class="cbt-btn" id="btnEditVideo">✏️ Modifica Titolo & Video</button>
+        </div>
+
+        <div class="video-top-meta">
+          <div>
+            <div class="video-eyebrow">
+              <span id="heroCatTag">🎌 Lingue Orientali</span>
+              <span>·</span>
+              <span id="heroLevelTag">Masterclass di Calligrafia</span>
+            </div>
+            <h2 class="video-title" id="heroTitle">L'Arte del Tratto: Ordine e Armonia nei Caratteri Orientali</h2>
+            <p class="video-desc" id="heroDesc">Uno studio pratico sul ritmo del pennello Kaisho, la logica dei radicali semantici e la corrispondenza con i sistemi alfabetici flessivi.</p>
+          </div>
+          <span style="font-size:11px; font-weight:700; background:rgba(255,255,255,0.15); padding:4px 10px; border-radius:9999px;" id="heroDuration">⏱ 12 min</span>
+        </div>
+
+        <!-- Schermo Video con HUD -->
+        <div class="video-frame-box" id="videoFrame">
+          <video id="mainVideoPlayer" poster="/public/assets/images/calligraphy_kanji_ink_1794309609820.svg" playsinline loop>
+            <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
+            Il browser non supporta il tag video.
+          </video>
+          <div class="video-hud">
+            <button class="vh-btn" id="hudPlayBtn">▶</button>
+            <button class="vh-btn" id="hudMuteBtn">🔊</button>
+            <div class="vh-track" id="hudTimeline">
+              <div class="vh-fill" id="hudFill"></div>
+            </div>
+            <span class="vh-time" id="hudTimeText">00:00 / 00:15</span>
+            <span class="vh-speed" id="hudSpeedBtn" title="Rallenta per studiare la scrittura">1.0x</span>
+          </div>
+        </div>
+
+        <!-- Pillole Playlist Video Sottostanti -->
+        <div class="video-pills-row" id="videoPlaylistPills">
+          <!-- Popolato via JS -->
+        </div>
+
+        <!-- Scheda Note Didattiche Sottostante -->
+        <div class="didactic-cards-strip" id="didacticNotesStrip">
+          <div class="d-box">
+            <h4>🎌 Ordine dei Tratti (永)</h4>
+            <p>I caratteri orientali richiedono rigore: dall'alto in basso, da sinistra a destra, chiusura per ultima.</p>
+          </div>
+          <div class="d-box">
+            <h4>🪆 I Casi Slavi</h4>
+            <p>Il sistema di declinazione del russo e delle lingue slave esprime le relazioni sintattiche senza preposizioni obbligate.</p>
+          </div>
+          <div class="d-box">
+            <h4>🏛️ Sintassi Romanza</h4>
+            <p>Il congiuntivo occidentale colora il verbo della sfumatura del dubbio, dell'ipotesi o del desiderio.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLONNA DESTRA (CARD) -->
+      <section class="col-right" id="cardsRight">
+        <!-- Renderizzato via JS -->
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- =========================================================================
+       MODALE VISIVA MODIFICA / CREA CARD (FACILE, COMPLETA, NON LIMITANTE)
+       ========================================================================= -->
+  <div class="modal-overlay" id="cardEditorModal">
+    <div class="modal-card-editor">
+      <div class="mce-head">
+        <h2 id="mceModalTitle">Modifica Card Didattica</h2>
+        <button class="close-modal-btn" id="btnCloseCardEditor">✕</button>
+      </div>
+
+      <!-- 1. Scelta del Modello / Archetipo con spiegazione chiara -->
+      <div class="form-group">
+        <label>1. Scegli il Modello di Card</label>
+        <div class="card-type-picker-grid">
+          <div class="card-type-card selected" data-type="marquee" id="typePickerMarquee">
+            <h4>📜 Card a Scorrimento</h4>
+            <p>Nastro con regole che scorrono in continuo, pulsante pausa e miniatura.</p>
+          </div>
+          <div class="card-type-card" data-type="morphing" id="typePickerMorphing">
+            <h4>🗂️ Card Morphing</h4>
+            <p>Dock con pulsanti di categorie che cambiano al volo foto, titolo e testo.</p>
+          </div>
+          <div class="card-type-card" data-type="chapter" id="typePickerChapter">
+            <h4>📖 Card Capitoli</h4>
+            <p>Schede a schede tabulari (Regola, Esempi, Approfondimento) con frecce.</p>
+          </div>
+          <div class="card-type-card" data-type="visual_story" id="typePickerStory">
+            <h4>🖼️ Card Sequenza Foto</h4>
+            <p>Diapositive illustrate passo-passo con didascalie e indicatori a punti.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Dati Generali -->
+      <div class="form-row">
+        <div class="form-group">
+          <label>Titolo / Argomento Card</label>
+          <input type="text" class="input-field" id="cardF_title">
+        </div>
+        <div class="form-group">
+          <label>Badge Superiore</label>
+          <input type="text" class="input-field" id="cardF_badge">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Categoria Linguistica</label>
+          <select class="input-field" id="cardF_category">
+            <option value="orientali">Orientali (Giapponese, Cinese, Coreano)</option>
+            <option value="slave">Slave (Russo, Polacco, Serbo-Croato)</option>
+            <option value="occidentali">Occidentali (Italiano, Inglese, Spagnolo, Latino)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Colonna di Posizionamento</label>
+          <select class="input-field" id="cardF_column">
+            <option value="left">Colonna Sinistra</option>
+            <option value="right">Colonna Destra</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 3. Colore e Tonalità Morbida della Card (Non accecante) -->
+      <div class="form-group">
+        <label>Tonalità Cromatica Card (Morbida & Riposante)</label>
+        <select class="input-field" id="cardF_gradient">
+          <option value="linear-gradient(135deg, #7c2d37 0%, #993846 50%, #b34a59 100%)">Bordeaux Accademico (Caldo e profondo)</option>
+          <option value="linear-gradient(135deg, #245e4f 0%, #2f7a67 50%, #3e947e 100%)">Verde Bosco Calligrafico (Naturale)</option>
+          <option value="linear-gradient(135deg, #1e4b6e 0%, #296491 50%, #367db5 100%)">Blu Notte Petrolio (Elegante)</option>
+          <option value="linear-gradient(135deg, #5b3266 0%, #753b82 50%, #8c4b99 100%)">Ametista Muta (Raffinata)</option>
+          <option value="linear-gradient(135deg, #855328 0%, #9e6432 50%, #b8763d 100%)">Ambra & Cuoio Antico (Caldo)</option>
+          <option value="linear-gradient(135deg, #3d4a5d 0%, #4b5b70 50%, #596c85 100%)">Ardesia Neutra (Morbida e discreta)</option>
+        </select>
+      </div>
+
+      <!-- 4. Sezione Dinamica Contenuti Specifici in base al tipo -->
+      <div id="dynamicCardTypeFields" style="background:rgba(0,0,0,0.25); padding:16px; border-radius:14px; border:1px solid rgba(255,255,255,0.12); margin-bottom:18px;">
+        <!-- Popolato via JS in base al tipo selezionato -->
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn-action-secondary" id="btnCancelCardModal">Annulla</button>
+        <button class="btn-action-primary" id="btnSaveCardModal">Salva Modifiche Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODALE MODIFICA VIDEO PRINCIPALE
+       ========================================================================= -->
+  <div class="modal-overlay" id="videoEditorModal">
+    <div class="modal-card-editor" style="max-width:540px;">
+      <div class="mce-head">
+        <h2>Modifica Video in Primo Piano</h2>
+        <button class="close-modal-btn" id="btnCloseVideoEditor">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Titolo del Video</label>
+        <input type="text" class="input-field" id="vF_title">
+      </div>
+      <div class="form-group">
+        <label>Descrizione / Sottotitolo</label>
+        <textarea class="input-field" id="vF_desc"></textarea>
+      </div>
+      <div class="form-group">
+        <label>URL Video MP4 (o WebM)</label>
+        <input type="text" class="input-field" id="vF_url">
+      </div>
+      <div class="form-group">
+        <label>URL Copertina / Poster</label>
+        <input type="text" class="input-field" id="vF_poster">
+      </div>
+      <div class="form-group">
+        <label>Durata (es. "⏱ 12 min")</label>
+        <input type="text" class="input-field" id="vF_duration">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+        <button class="btn-action-secondary" id="btnCancelVideoModal">Annulla</button>
+        <button class="btn-action-primary" id="btnSaveVideoModal">Salva Video</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODALE JSON DIRETTO (VISUALIZZA, MODIFICA, COPIA, INCOLLA)
+       ========================================================================= -->
+  <div class="modal-overlay" id="jsonModal">
+    <div class="json-modal-box">
+      <div class="mce-head">
+        <h2>Gestione Diretta JSON / Codice JS</h2>
+        <button class="close-modal-btn" id="btnCloseJsonModal">✕</button>
+      </div>
+      <p style="font-size:12px; color:#cbd5e1; margin-bottom:12px;">
+        Puoi modificare direttamente il JSON o incollarne uno nuovo. Cliccando su "Applica JSON", la pagina si aggiornerà all'istante:
+      </p>
+      <textarea class="json-editor-area" id="jsonTextarea"></textarea>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
+        <button class="btn-action-secondary" id="btnCopyJson">📋 Copia JSON</button>
+        <div style="display:flex; gap:10px;">
+          <button class="btn-action-secondary" id="btnResetDefaultJson">Ripristina Esempio</button>
+          <button class="btn-action-primary" id="btnApplyJson">⚡ Applica JSON al Sito</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODALE LETTURA SCHEDA LEZIONE ESTESA
+       ========================================================================= -->
+  <div class="modal-overlay" id="readLessonModal">
+    <div class="modal-card-editor" style="max-width:580px;">
+      <div class="mce-head">
+        <h2 id="rlModalTitle">Dettaglio Lezione</h2>
+        <button class="close-modal-btn" id="btnCloseReadModal">✕</button>
+      </div>
+      <div id="rlModalBody" style="font-size:13px; line-height:1.6; color:#e2e8f0;"></div>
+      <div style="margin-top:20px; display:flex; justify-content:flex-end;">
+        <button class="btn-action-primary" id="btnConfirmCloseRead">Chiudi Scheda</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       CONFIGURAZIONE DEL SITO E SCRIPT JAVASCRIPT
+       ========================================================================= -->
+  <script>
+    /**
+     * CONFIGURAZIONE INIZIALE (SITE_CONFIG)
+     * Modificabile comodamente via JSON o tramite la Modalità Modifica a schermo.
+     */
+    const SITE_CONFIG = {
+      site: {
+        title: "POLYGLOT STUDIO",
+        subtitle: "Laboratorio di Grammatica e Scrittura",
+        theme: "slate", // "slate" | "parchment" | "terracotta" | "sage" | "indigo"
+        fontDisplay: "Playfair Display",
+        logoEmoji: "🈴"
+      },
+      heroVideo: {
+        category: "orientali",
+        categoryTag: "🎌 Lingue Orientali",
+        levelTag: "Masterclass di Calligrafia",
+        title: "L'Arte del Tratto: Ordine e Armonia nei Caratteri Orientali",
+        desc: "Uno studio pratico sul ritmo del pennello Kaisho, la logica dei radicali semantici e la corrispondenza con i sistemi alfabetici flessivi.",
+        duration: "⏱ 12 min",
+        poster: "/public/assets/images/calligraphy_kanji_ink_1794309609820.svg",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        playlist: [
+          {
+            id: "v1",
+            icon: "🎌",
+            title: "Tratti Fondamentali Kaisho (永)",
+            cat: "orientali",
+            url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+            poster: "/public/assets/images/calligraphy_kanji_ink_1794309609820.svg",
+            desc: "Gli 8 tratti cardinali dell'ideogramma Yong e il controllo della pressione del pennello."
+          },
+          {
+            id: "v2",
+            icon: "🪆",
+            title: "Cirillico Corsivo e Declinazioni",
+            cat: "slave",
+            url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+            poster: "/public/assets/images/cyrillic_manuscript_gold_1794309662247.svg",
+            desc: "La legatura fluida tra le lettere e l'individuazione immediata delle desinenze di caso."
+          },
+          {
+            id: "v3",
+            icon: "🏛️",
+            title: "Sintassi Romanza e Congiuntivo",
+            cat: "occidentali",
+            url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+            poster: "/public/assets/images/western_syntax_quill_1794309626219.svg",
+            desc: "L'architettura del periodo ipotetico e la musicalità della subordinazione romanza."
+          }
+        ]
+      },
+      cards: [
+        /* 1. Card a Scorrimento / Ribbon Marquee (Slavo) */
+        {
+          id: "card-slava-marquee",
+          type: "marquee",
+          column: "left",
+          category: "slave",
+          badge: "Grammatica Slava",
+          title: "I Casi e la Palatalizzazione",
+          time: "⏱ 3 min di lettura",
+          gradient: "linear-gradient(135deg, #7c2d37 0%, #993846 50%, #b34a59 100%)",
+          avatar: "/public/assets/images/cyrillic_manuscript_gold_1794309662247.svg",
+          tickerHeader: "Regole a Scorrimento:",
+          tickerItems: [
+            "Strumentale slavo: indica il mezzo o la compagnia con c + sostantivo",
+            "La lettera Ь (segno debole) palatalizza la consonante precedente",
+            "Il genitivo plurale ha desinenza zero nei sostantivi femminili in -a",
+            "Aspetto Perfettivo vs Imperfettivo: l'azione compiuta vs il processo in atto"
+          ],
+          actionLabel: "Apri Scheda →"
+        },
+
+        /* 2. Card Morphing con Dock Icone (Orientali) */
+        {
+          id: "card-orientale-morph",
+          type: "morphing",
+          column: "left",
+          category: "orientali",
+          badge: "Sistemi di Scrittura",
+          title: "Kanji, Kana e Radicali",
+          time: "⏱ 4 min di lettura",
+          gradient: "linear-gradient(135deg, #245e4f 0%, #2f7a67 50%, #3e947e 100%)",
+          defaultCategory: "kanji",
+          categories: {
+            kanji: {
+              btnLabel: "🈚 Kanji",
+              badge: "Kanji & Hanzi",
+              title: "Ideogrammi e Pittogrammi",
+              deck: "I caratteri nascono da stilizzazioni del mondo naturale (Sole 日, Albero 木, Montagna 山) combinati per esprimere concetti astratti.",
+              img: "/public/assets/images/chinese_brush_strokes_1794309626421.svg"
+            },
+            hiragana: {
+              btnLabel: "🈁 Kana",
+              badge: "Sillabario Curvilineo",
+              title: "Il Flusso Continuo dello Hiragana",
+              deck: "Sviluppato dal corsivo kanji nel periodo Heian: perfetto per le particelle grammaticali e la flessione dei verbi.",
+              img: "/public/assets/images/calligraphy_kanji_ink_1794309609820.svg"
+            },
+            hangul: {
+              btnLabel: "🇰🇷 Hangul",
+              badge: "Alfabeto Scientifico",
+              title: "La Geometria Fonetica Coreana",
+              deck: "L'Hangul riproduce nella forma delle consonanti la sagoma della bocca e della lingua durante l'emissione del suono.",
+              img: "/public/assets/images/chinese_brush_strokes_1794309626421.svg"
+            },
+            radicali: {
+              btnLabel: "🥢 Radicali",
+              badge: "Chiavi di Ricerca",
+              title: "I 214 Radicali della Scrittura",
+              deck: "Il radicale dell'acqua (氵) compare in fiume (河), mare (海) e piangere (泪), fungendo da bussola semantica.",
+              img: "/public/assets/images/calligraphy_kanji_ink_1794309609820.svg"
+            }
+          }
+        },
+
+        /* 3. Card Capitoli / Slider Paragrafi (Occidentali) */
+        {
+          id: "card-occidentale-chapter",
+          type: "chapter",
+          column: "right",
+          category: "occidentali",
+          badge: "Sintassi Romanza",
+          title: "Il Congiuntivo e le Subordinate",
+          time: "⏱ 5 min di lettura",
+          gradient: "linear-gradient(135deg, #1e4b6e 0%, #296491 50%, #367db5 100%)",
+          photo: "/public/assets/images/western_syntax_quill_1794309626219.svg",
+          photoTag: "Filologia & Stile del Periodo",
+          slides: [
+            {
+              tab: "Regola",
+              eyebrow: "01 / Fondamento",
+              title: "Il Modo della Possibilità",
+              text: "L'indicativo descrive fatti oggettivi; il congiuntivo apre una prospettiva soggettiva, desiderata o ipotetica."
+            },
+            {
+              tab: "Esempi",
+              eyebrow: "02 / Casi Pratici",
+              title: "Concordanza Temporale",
+              text: "«Credevo che venisse» vs «Credo che venga»: la subordinata riflette fedelmente il punto di vista temporale della principale."
+            },
+            {
+              tab: "Stile",
+              eyebrow: "03 / Calligrafia",
+              title: "Il Corsivo Cancelleresco",
+              text: "La scrittura del Rinascimento italiano ricercava l'armonia tra il ritmo della penna d'oca e l'equilibrio della frase."
+            }
+          ]
+        },
+
+        /* 4. Card Visual Story / Sequenza Illustrata (Orientale) */
+        {
+          id: "card-orientale-story",
+          type: "visual_story",
+          column: "right",
+          category: "orientali",
+          badge: "Calligrafia Pratica",
+          title: "I 3 Passi del Tratto Yong (永)",
+          time: "3 passaggi illustrati",
+          gradient: "linear-gradient(180deg, #5b3266 0%, #753b82 50%, #8c4b99 100%)",
+          slides: [
+            {
+              img: "/public/assets/images/chinese_brush_strokes_1794309626421.svg",
+              caption: "1. Dian e Heng: attacco deciso del punto e distensione orizzontale uniforme."
+            },
+            {
+              img: "/public/assets/images/calligraphy_kanji_ink_1794309609820.svg",
+              caption: "2. Shu e Gou: colonna verticale portante con uncino finale verso l'alto."
+            },
+            {
+              img: "/public/assets/images/chinese_brush_strokes_1794309626421.svg",
+              caption: "3. Pie e Na: distensione ampia a sinistra e uscita morbida e distesa a destra."
+            }
+          ]
+        }
+      ]
+    };
+
+    /**
+     * STATO LOCALE
+     */
+    let appConfig = JSON.parse(localStorage.getItem('POLYGLOT_STUDIO_V2') || JSON.stringify(SITE_CONFIG));
+    let isEditMode = false;
+    let currentCategoryFilter = 'all';
+    let editingCardIndex = -1; // -1 per nuova card, >=0 per modifica esistente
+    let currentModalType = 'marquee';
+
+    /* ==========================================================================
+       AVVIO E RENDERING
+       ========================================================================== */
+    function startApp() {
+      applyTheme(appConfig.site.theme || 'slate');
+      applyFont(appConfig.site.fontDisplay || 'Playfair Display');
+      renderSiteHeader();
+      renderHeroVideo();
+      renderAllCards();
+      setupMainEvents();
+    }
+
+    function applyTheme(th) {
+      document.body.setAttribute('data-theme', th);
+      document.getElementById('themeSelect').value = th;
+      appConfig.site.theme = th;
+    }
+
+    function applyFont(f) {
+      document.documentElement.style.setProperty('--font-display', `"${f}", Georgia, serif`);
+      document.getElementById('fontSelect').value = f;
+      appConfig.site.fontDisplay = f;
+    }
+
+    function renderSiteHeader() {
+      document.getElementById('brandTitle').textContent = appConfig.site.title || "POLYGLOT STUDIO";
+      document.getElementById('brandSubtitle').textContent = appConfig.site.subtitle || "Laboratorio di Grammatica e Scrittura";
+      document.getElementById('brandLogo').textContent = appConfig.site.logoEmoji || "🈴";
+    }
+
+    function renderHeroVideo() {
+      const hv = appConfig.heroVideo;
+      document.getElementById('heroCatTag').textContent = hv.categoryTag || "🎌 Lingue Orientali";
+      document.getElementById('heroLevelTag').textContent = hv.levelTag || "Masterclass";
+      document.getElementById('heroTitle').textContent = hv.title;
+      document.getElementById('heroDesc').textContent = hv.desc;
+      document.getElementById('heroDuration').textContent = hv.duration || "⏱ 12 min";
+
+      const vid = document.getElementById('mainVideoPlayer');
+      if (vid && hv.videoUrl) {
+        vid.src = hv.videoUrl;
+        if (hv.poster) vid.poster = hv.poster;
+      }
+
+      // Playlist
+      const pills = document.getElementById('videoPlaylistPills');
+      if (pills && hv.playlist) {
+        pills.innerHTML = hv.playlist.map((p, idx) => `
+          <button class="v-pill ${idx === 0 ? 'active' : ''}" data-url="${p.url}" data-poster="${p.poster}" data-title="${encodeURIComponent(p.title)}" data-desc="${encodeURIComponent(p.desc)}">
+            <span>${p.icon}</span>
+            <span>${p.title}</span>
+          </button>
+        `).join('');
+
+        pills.querySelectorAll('.v-pill').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            pills.querySelectorAll('.v-pill').forEach(b => b.classList.remove('active'));
+            const target = e.currentTarget;
+            target.classList.add('active');
+
+            const url = target.getAttribute('data-url');
+            const poster = target.getAttribute('data-poster');
+            const title = decodeURIComponent(target.getAttribute('data-title'));
+            const desc = decodeURIComponent(target.getAttribute('data-desc'));
+
+            if (vid) {
+              vid.src = url;
+              vid.poster = poster;
+              vid.play().catch(() => {});
+            }
+            document.getElementById('heroTitle').textContent = title;
+            document.getElementById('heroDesc').textContent = desc;
+            document.getElementById('hudPlayBtn').textContent = '⏸';
+          });
+        });
+      }
+    }
+
+    /* Rendering delle Card */
+    function renderAllCards() {
+      const left = document.getElementById('cardsLeft');
+      const right = document.getElementById('cardsRight');
+      if (!left || !right) return;
+
+      left.innerHTML = '';
+      right.innerHTML = '';
+
+      const filtered = appConfig.cards.map((c, originalIndex) => ({ card: c, originalIndex })).filter(item => {
+        if (currentCategoryFilter === 'all') return true;
+        return item.card.category === currentCategoryFilter;
+      });
+
+      filtered.forEach(item => {
+        const c = item.card;
+        const idx = item.originalIndex;
+        const cardNode = createCardDOM(c, idx);
+
+        if (c.column === 'left') {
+          left.appendChild(cardNode);
+        } else {
+          right.appendChild(cardNode);
+        }
+      });
+
+      // Box aggiungi card in fondo a ciascuna colonna
+      const addBoxLeft = document.createElement('div');
+      addBoxLeft.className = 'add-card-slot';
+      addBoxLeft.innerHTML = '<span>➕ Aggiungi Nuova Card a Sinistra</span>';
+      addBoxLeft.addEventListener('click', () => openCardEditorModal(-1, 'left'));
+      left.appendChild(addBoxLeft);
+
+      const addBoxRight = document.createElement('div');
+      addBoxRight.className = 'add-card-slot';
+      addBoxRight.innerHTML = '<span>➕ Aggiungi Nuova Card a Destra</span>';
+      addBoxRight.addEventListener('click', () => openCardEditorModal(-1, 'right'));
+      right.appendChild(addBoxRight);
+    }
+
+    function createCardDOM(c, idx) {
+      const wrap = document.createElement('div');
+      wrap.className = 'card-wrapper-item';
+
+      // Toolbar Builder
+      const toolbar = document.createElement('div');
+      toolbar.className = 'card-builder-toolbar';
+      toolbar.innerHTML = `
+        <span style="font-weight:700; color:#38bdf8;">${c.column === 'left' ? 'Colonna SX' : 'Colonna DX'}</span>
+        <div style="display:flex; gap:4px;">
+          <button class="cbt-btn" onclick="openCardEditorModal(${idx})">✏️ Modifica</button>
+          <button class="cbt-btn" onclick="toggleCardColumn(${idx})">↔ Sposta</button>
+          <button class="cbt-btn delete" onclick="deleteCard(${idx})">🗑 Elimina</button>
+        </div>
+      `;
+      wrap.appendChild(toolbar);
+
+      // Card Content
+      const inner = document.createElement('div');
+      inner.innerHTML = generateCardMarkup(c);
+      wrap.appendChild(inner);
+
+      // Inizializza interattività della card
+      initCardBehaviors(c, inner);
+      return wrap;
+    }
+
+    function generateCardMarkup(c) {
+      if (c.type === 'marquee') {
+        return `
+          <div class="card-ribbon-marquee" id="${c.id}" style="background: ${c.gradient};">
+            <div class="crm-top">
+              <span class="crm-badge">${c.badge}</span>
+              <span class="crm-live-pill">In Evidenza</span>
+            </div>
+            <div class="crm-body">
+              <div class="crm-avatar">
+                <img src="${c.avatar}" alt="Lezione" />
+              </div>
+              <div class="crm-marquee-track" id="mtrack-${c.id}">
+                <div class="crm-track-header">
+                  <span>${c.tickerHeader || 'Regole:'}</span>
+                  <button type="button" class="crm-toggle-btn" id="mbtn-${c.id}">Pausa</button>
+                </div>
+                <div class="crm-viewport">
+                  <div class="crm-text-slider" id="mslider-${c.id}">
+                    ${c.tickerItems.map(item => `<span>${item}</span><span class="sep">✦</span>`).join('')}
+                    ${c.tickerItems.map(item => `<span>${item}</span><span class="sep">✦</span>`).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="crm-footer">
+              <span>${c.time || '⏱ 3 min'}</span>
+              <button class="crm-action-link" onclick="openReadLessonModal('${c.id}')">${c.actionLabel || 'Apri Scheda →'}</button>
+            </div>
+          </div>
+        `;
+      } else if (c.type === 'morphing') {
+        const defKey = c.defaultCategory || Object.keys(c.categories)[0];
+        const defData = c.categories[defKey];
+        return `
+          <div class="card-morphing" id="${c.id}" style="background: ${c.gradient};">
+            <div class="cm-dock">
+              <div class="cm-dock-title">Seleziona Modulo:</div>
+              <div class="cm-icons-rail">
+                ${Object.keys(c.categories).map(k => `
+                  <button class="cm-cat-btn ${k === defKey ? 'active' : ''}" data-cat="${k}">${c.categories[k].btnLabel}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="cm-photo">
+              <img id="cmImg-${c.id}" src="${defData.img}" alt="${defData.title}" />
+              <span class="cm-badge" id="cmBadge-${c.id}">${defData.badge}</span>
+            </div>
+            <h3 class="cm-title" id="cmTitle-${c.id}">${defData.title}</h3>
+            <p class="cm-deck" id="cmDeck-${c.id}">${defData.deck}</p>
+            <div class="cm-footer">
+              <span>${c.time || '⏱ 4 min'}</span>
+              <button class="cm-action-btn" onclick="openReadLessonModal('${c.id}')">Leggi Lezione →</button>
+            </div>
+          </div>
+        `;
+      } else if (c.type === 'chapter') {
+        return `
+          <div class="card-chapter-reader" id="${c.id}" style="background: ${c.gradient};">
+            <div class="ccr-top">
+              <span class="ccr-badge">✦ ${c.badge}</span>
+              <div class="ccr-arrows">
+                <button class="ccr-arrow" id="ccrPrev-${c.id}">‹</button>
+                <span id="ccrIdx-${c.id}">01 / 0${c.slides.length}</span>
+                <button class="ccr-arrow" id="ccrNext-${c.id}">›</button>
+              </div>
+            </div>
+            <div class="ccr-photo">
+              <img src="${c.photo}" alt="${c.badge}" />
+              <div class="ccr-photo-tag">${c.photoTag || ''}</div>
+            </div>
+            <div class="ccr-slider-dock">
+              <div class="ccr-tabs">
+                ${c.slides.map((s, i) => `
+                  <button class="ccr-tab ${i === 0 ? 'active' : ''}" data-step="${i}">${s.tab || 'Parte ' + (i + 1)}</button>
+                `).join('')}
+              </div>
+              <div class="ccr-prose-viewport">
+                <div class="ccr-prose-track" id="ccrTrack-${c.id}">
+                  ${c.slides.map(s => `
+                    <div class="ccr-slide">
+                      <div class="eyebrow">${s.eyebrow}</div>
+                      <h4>${s.title}</h4>
+                      <p>${s.text}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+            <div class="ccr-footer">
+              <span>${c.time || '⏱ 4 min'}</span>
+              <button class="ccr-btn" onclick="openReadLessonModal('${c.id}')">Approfondisci →</button>
+            </div>
+          </div>
+        `;
+      } else {
+        // visual_story
+        return `
+          <div class="card-visual-story" id="${c.id}" style="background: ${c.gradient};">
+            <div class="cvs-header">
+              <span class="cvs-badge">🎨 ${c.badge}</span>
+              <span class="cvs-counter" id="cvsCount-${c.id}">1 / ${c.slides.length}</span>
+            </div>
+            <div class="cvs-slider-box">
+              <div class="cvs-track" id="cvsTrack-${c.id}">
+                ${c.slides.map(s => `
+                  <div class="cvs-slide">
+                    <img src="${s.img}" alt="Passo" />
+                    <div class="cvs-caption">${s.caption}</div>
+                  </div>
+                `).join('')}
+              </div>
+              <button class="cvs-nav-btn prev" id="cvsPrev-${c.id}">‹</button>
+              <button class="cvs-nav-btn next" id="cvsNext-${c.id}">›</button>
+            </div>
+            <div class="cvs-dots" id="cvsDots-${c.id}">
+              ${c.slides.map((_, i) => `<button class="dot ${i === 0 ? 'active' : ''}" data-idx="${i}"></button>`).join('')}
+            </div>
+            <h3 class="cvs-title">${c.title}</h3>
+            <div class="cvs-footer">
+              <span>${c.time || 'Sequenza'}</span>
+              <a href="javascript:void(0)" class="cvs-link" onclick="openReadLessonModal('${c.id}')">Guarda serie →</a>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function initCardBehaviors(c, root) {
+      if (c.type === 'marquee') {
+        const slider = root.querySelector(`#mslider-${c.id}`);
+        const btn = root.querySelector(`#mbtn-${c.id}`);
+        const track = root.querySelector(`#mtrack-${c.id}`);
+        if (!slider || !btn) return;
+        let paused = false;
+        const setP = (state) => {
+          paused = state;
+          slider.style.animationPlayState = paused ? 'paused' : 'running';
+          btn.textContent = paused ? 'Riavvia' : 'Pausa';
+        };
+        track.addEventListener('mouseenter', () => setP(true));
+        track.addEventListener('mouseleave', () => setP(false));
+        btn.addEventListener('click', () => setP(!paused));
+      }
+
+      if (c.type === 'morphing') {
+        const img = root.querySelector(`#cmImg-${c.id}`);
+        const badge = root.querySelector(`#cmBadge-${c.id}`);
+        const title = root.querySelector(`#cmTitle-${c.id}`);
+        const deck = root.querySelector(`#cmDeck-${c.id}`);
+        const btns = root.querySelectorAll('.cm-cat-btn');
+
+        btns.forEach(b => {
+          b.addEventListener('click', (e) => {
+            btns.forEach(x => x.classList.remove('active'));
+            e.currentTarget.classList.add('active');
+            const catKey = e.currentTarget.getAttribute('data-cat');
+            const data = c.categories[catKey];
+            if (!data) return;
+
+            badge.textContent = data.badge;
+            title.textContent = data.title;
+            deck.textContent = data.deck;
+
+            img.style.opacity = '0';
+            setTimeout(() => {
+              img.src = data.img;
+              img.style.opacity = '1';
+            }, 180);
+          });
+        });
+      }
+
+      if (c.type === 'chapter') {
+        const track = root.querySelector(`#ccrTrack-${c.id}`);
+        const idxEl = root.querySelector(`#ccrIdx-${c.id}`);
+        const tabs = root.querySelectorAll('.ccr-tab');
+        const prev = root.querySelector(`#ccrPrev-${c.id}`);
+        const next = root.querySelector(`#ccrNext-${c.id}`);
+        let cur = 0;
+        const total = c.slides.length;
+
+        const setStep = (step) => {
+          cur = step;
+          track.style.transform = `translateX(-${cur * 100}%)`;
+          if (idxEl) idxEl.textContent = `0${cur + 1} / 0${total}`;
+          tabs.forEach((t, i) => t.classList.toggle('active', i === cur));
+        };
+
+        if (prev) prev.addEventListener('click', () => setStep(cur === 0 ? total - 1 : cur - 1));
+        if (next) next.addEventListener('click', () => setStep(cur === total - 1 ? 0 : cur + 1));
+        tabs.forEach(t => {
+          t.addEventListener('click', (e) => setStep(parseInt(e.currentTarget.getAttribute('data-step'))));
+        });
+      }
+
+      if (c.type === 'visual_story') {
+        const track = root.querySelector(`#cvsTrack-${c.id}`);
+        const count = root.querySelector(`#cvsCount-${c.id}`);
+        const dots = root.querySelectorAll('.dot');
+        const prev = root.querySelector(`#cvsPrev-${c.id}`);
+        const next = root.querySelector(`#cvsNext-${c.id}`);
+        let cur = 0;
+        const total = c.slides.length;
+
+        const setSlide = (idx) => {
+          cur = idx;
+          track.style.transform = `translateX(-${cur * 100}%)`;
+          if (count) count.textContent = `${cur + 1} / ${total}`;
+          dots.forEach((d, i) => d.classList.toggle('active', i === cur));
+        };
+
+        if (prev) prev.addEventListener('click', () => setSlide(cur === 0 ? total - 1 : cur - 1));
+        if (next) next.addEventListener('click', () => setSlide(cur === total - 1 ? 0 : cur + 1));
+        dots.forEach(d => {
+          d.addEventListener('click', (e) => setSlide(parseInt(e.currentTarget.getAttribute('data-idx'))));
+        });
+      }
+    }
+
+    /* ==========================================================================
+       GESTIONE MODALITÀ BUILDER VISIVA
+       ========================================================================== */
+    function setEditMode(state) {
+      isEditMode = state;
+      document.body.classList.toggle('builder-mode', isEditMode);
+      document.getElementById('builderBanner').classList.toggle('visible', isEditMode);
+      document.getElementById('btnModeView').classList.toggle('active', !isEditMode);
+      document.getElementById('btnModeEdit').classList.toggle('active', isEditMode);
+    }
+
+    window.toggleCardColumn = function(idx) {
+      appConfig.cards[idx].column = appConfig.cards[idx].column === 'left' ? 'right' : 'left';
+      saveAppConfig();
+      renderAllCards();
+    };
+
+    window.deleteCard = function(idx) {
+      if (confirm('Eliminare questa card didattica?')) {
+        appConfig.cards.splice(idx, 1);
+        saveAppConfig();
+        renderAllCards();
+      }
+    };
+
+    /* ==========================================================================
+       MODALE VISIVA CARD EDITOR
+       ========================================================================== */
+    window.openCardEditorModal = function(idx, defaultCol = 'left') {
+      editingCardIndex = idx;
+      const modal = document.getElementById('cardEditorModal');
+      const titleEl = document.getElementById('mceModalTitle');
+
+      // Seleziona tipo
+      let c;
+      if (idx >= 0) {
+        c = appConfig.cards[idx];
+        titleEl.textContent = `Modifica Card: ${c.title || c.badge}`;
+        currentModalType = c.type;
+        document.getElementById('cardF_title').value = c.title || '';
+        document.getElementById('cardF_badge').value = c.badge || '';
+        document.getElementById('cardF_category').value = c.category || 'orientali';
+        document.getElementById('cardF_column').value = c.column || 'left';
+        document.getElementById('cardF_gradient').value = c.gradient || '';
+      } else {
+        c = null;
+        titleEl.textContent = "Crea Nuova Card Didattica";
+        currentModalType = 'marquee';
+        document.getElementById('cardF_title').value = "Nuova Lezione di Scrittura";
+        document.getElementById('cardF_badge').value = "Grammatica";
+        document.getElementById('cardF_category').value = "orientali";
+        document.getElementById('cardF_column').value = defaultCol;
+      }
+
+      updateCardTypePickerUI(currentModalType);
+      renderDynamicFieldsForType(currentModalType, c);
+      modal.classList.add('active');
+    };
+
+    function updateCardTypePickerUI(type) {
+      document.querySelectorAll('.card-type-card').forEach(card => {
+        card.classList.toggle('selected', card.getAttribute('data-type') === type);
+      });
+    }
+
+    function renderDynamicFieldsForType(type, existingCard) {
+      const container = document.getElementById('dynamicCardTypeFields');
+      if (type === 'marquee') {
+        const rules = existingCard && existingCard.tickerItems ? existingCard.tickerItems.join('\n') : "Regola fondamentale del tratto\nSeconda particolarità sintattica\nEccezione ortografica da ricordare";
+        const avatar = existingCard && existingCard.avatar ? existingCard.avatar : "/public/assets/images/calligraphy_kanji_ink_1794309609820.svg";
+        container.innerHTML = `
+          <h4 style="font-size:12px; color:#38bdf8; margin-bottom:8px;">Contenuto Nastro a Scorrimento</h4>
+          <div class="form-group">
+            <label>Regole che scorrono (Una per riga)</label>
+            <textarea class="input-field" id="f_marqueeRules" style="height:90px;">${rules}</textarea>
+          </div>
+          <div class="form-group">
+            <label>URL Immagine Miniatura</label>
+            <input type="text" class="input-field" id="f_marqueeAvatar" value="${avatar}">
+          </div>
+        `;
+      } else if (type === 'morphing') {
+        const c1 = existingCard && existingCard.categories ? existingCard.categories[Object.keys(existingCard.categories)[0]] : null;
+        container.innerHTML = `
+          <h4 style="font-size:12px; color:#38bdf8; margin-bottom:8px;">Moduli della Card Morphing</h4>
+          <p style="font-size:11px; color:#94a3b8; margin-bottom:10px;">Questa card presenta un dock di categorie intercambiabili con spiegazione e foto dinamica.</p>
+          <div class="form-group">
+            <label>Descrizione Modulo Principale</label>
+            <textarea class="input-field" id="f_morphDeck">${c1 ? c1.deck : 'Spiegazione del sistema di scrittura e correlazioni sintattiche.'}</textarea>
+          </div>
+          <div class="form-group">
+            <label>URL Immagine</label>
+            <input type="text" class="input-field" id="f_morphImg" value="${c1 ? c1.img : '/public/assets/images/chinese_brush_strokes_1794309626421.svg'}">
+          </div>
+        `;
+      } else if (type === 'chapter') {
+        const s1 = existingCard && existingCard.slides ? existingCard.slides[0] : null;
+        const s2 = existingCard && existingCard.slides && existingCard.slides[1] ? existingCard.slides[1] : null;
+        container.innerHTML = `
+          <h4 style="font-size:12px; color:#38bdf8; margin-bottom:8px;">Schede Tabulari (01 Regola / 02 Esempi)</h4>
+          <div class="form-group">
+            <label>Scheda 1: Regola</label>
+            <textarea class="input-field" id="f_chap1">${s1 ? s1.text : 'Spiegazione chiara del principio grammaticale o dell\'ordine del tratto.'}</textarea>
+          </div>
+          <div class="form-group">
+            <label>Scheda 2: Esempi</label>
+            <textarea class="input-field" id="f_chap2">${s2 ? s2.text : 'Esempi concreti di applicazione nella lingua scritta e parlata.'}</textarea>
+          </div>
+          <div class="form-group">
+            <label>URL Foto Panoramica</label>
+            <input type="text" class="input-field" id="f_chapPhoto" value="${existingCard && existingCard.photo ? existingCard.photo : '/public/assets/images/western_syntax_quill_1794309626219.svg'}">
+          </div>
+        `;
+      } else {
+        // visual_story
+        const c1 = existingCard && existingCard.slides ? existingCard.slides[0].caption : "Fase 1: Preparazione e impostazione del tratto";
+        const c2 = existingCard && existingCard.slides && existingCard.slides[1] ? existingCard.slides[1].caption : "Fase 2: Esecuzione dell'asta principale";
+        container.innerHTML = `
+          <h4 style="font-size:12px; color:#38bdf8; margin-bottom:8px;">Sequenza Fotografica (Passo dopo passo)</h4>
+          <div class="form-group">
+            <label>Didascalia Passo 1</label>
+            <input type="text" class="input-field" id="f_story1" value="${c1}">
+          </div>
+          <div class="form-group">
+            <label>Didascalia Passo 2</label>
+            <input type="text" class="input-field" id="f_story2" value="${c2}">
+          </div>
+        `;
+      }
+    }
+
+    function saveCardFromModal() {
+      const title = document.getElementById('cardF_title').value || "Nuova Lezione";
+      const badge = document.getElementById('cardF_badge').value || "Grammatica";
+      const category = document.getElementById('cardF_category').value || "orientali";
+      const column = document.getElementById('cardF_column').value || "left";
+      const gradient = document.getElementById('cardF_gradient').value;
+
+      let cardData;
+      if (editingCardIndex >= 0) {
+        cardData = appConfig.cards[editingCardIndex];
+      } else {
+        cardData = { id: "card-" + Date.now() };
+        appConfig.cards.push(cardData);
+      }
+
+      cardData.type = currentModalType;
+      cardData.title = title;
+      cardData.badge = badge;
+      cardData.category = category;
+      cardData.column = column;
+      cardData.gradient = gradient;
+
+      // Salvataggio campi specifici
+      if (currentModalType === 'marquee') {
+        const rulesText = document.getElementById('f_marqueeRules').value;
+        cardData.tickerItems = rulesText.split('\n').filter(r => r.trim().length > 0);
+        cardData.avatar = document.getElementById('f_marqueeAvatar').value;
+        cardData.time = "⏱ 3 min di lettura";
+      } else if (currentModalType === 'morphing') {
+        const deck = document.getElementById('f_morphDeck').value;
+        const img = document.getElementById('f_morphImg').value;
+        if (!cardData.categories) {
+          cardData.defaultCategory = "m1";
+          cardData.categories = {
+            m1: { btnLabel: "Base", badge: badge, title: title, deck: deck, img: img },
+            m2: { btnLabel: "Avanzato", badge: badge + " Avanzato", title: title + " - Casi", deck: "Approfondimento e declinazioni applicate.", img: "/public/assets/images/calligraphy_kanji_ink_1794309609820.svg" }
+          };
+        } else {
+          const firstK = Object.keys(cardData.categories)[0];
+          cardData.categories[firstK].deck = deck;
+          cardData.categories[firstK].img = img;
+        }
+        cardData.time = "⏱ 4 min di lettura";
+      } else if (currentModalType === 'chapter') {
+        const c1 = document.getElementById('f_chap1').value;
+        const c2 = document.getElementById('f_chap2').value;
+        const photo = document.getElementById('f_chapPhoto').value;
+        cardData.photo = photo;
+        cardData.slides = [
+          { tab: "Regola", eyebrow: "01 / Regola", title: title, text: c1 },
+          { tab: "Esempi", eyebrow: "02 / Esempi", title: "Casi Pratici", text: c2 },
+          { tab: "Stile", eyebrow: "03 / Approfondimento", title: "Note Didattiche", text: "Particolarità ed eccezioni nella grafia." }
+        ];
+        cardData.time = "⏱ 5 min di lettura";
+      } else if (currentModalType === 'visual_story') {
+        const s1 = document.getElementById('f_story1').value;
+        const s2 = document.getElementById('f_story2').value;
+        cardData.slides = [
+          { img: "/public/assets/images/chinese_brush_strokes_1794309626421.svg", caption: s1 },
+          { img: "/public/assets/images/calligraphy_kanji_ink_1794309609820.svg", caption: s2 },
+          { img: "/public/assets/images/cyrillic_manuscript_gold_1794309662247.svg", caption: "3. Rifinitura e armonia finale del grafema." }
+        ];
+        cardData.time = "3 passaggi";
+      }
+
+      saveAppConfig();
+      renderAllCards();
+      document.getElementById('cardEditorModal').classList.remove('active');
+    }
+
+    /* ==========================================================================
+       MODALE MODIFICA VIDEO
+       ========================================================================== */
+    function openVideoEditor() {
+      const hv = appConfig.heroVideo;
+      document.getElementById('vF_title').value = hv.title;
+      document.getElementById('vF_desc').value = hv.desc;
+      document.getElementById('vF_url').value = hv.videoUrl;
+      document.getElementById('vF_poster').value = hv.poster;
+      document.getElementById('vF_duration').value = hv.duration || "⏱ 12 min";
+      document.getElementById('videoEditorModal').classList.add('active');
+    }
+
+    function saveVideoFromModal() {
+      appConfig.heroVideo.title = document.getElementById('vF_title').value;
+      appConfig.heroVideo.desc = document.getElementById('vF_desc').value;
+      appConfig.heroVideo.videoUrl = document.getElementById('vF_url').value;
+      appConfig.heroVideo.poster = document.getElementById('vF_poster').value;
+      appConfig.heroVideo.duration = document.getElementById('vF_duration').value;
+
+      saveAppConfig();
+      renderHeroVideo();
+      document.getElementById('videoEditorModal').classList.remove('active');
+    }
+
+    /* ==========================================================================
+       MODALE DETTAGLIO SCHEDA LEZIONE
+       ========================================================================== */
+    window.openReadLessonModal = function(id) {
+      const c = appConfig.cards.find(x => x.id === id);
+      if (!c) return;
+
+      document.getElementById('rlModalTitle').textContent = c.title || c.badge;
+      const body = document.getElementById('rlModalBody');
+
+      if (c.type === 'marquee') {
+        body.innerHTML = `
+          <div style="margin-bottom:12px; border-radius:14px; overflow:hidden; max-height:180px;">
+            <img src="${c.avatar}" style="width:100%; height:100%; object-fit:cover;" />
+          </div>
+          <h4 style="font-size:12px; font-weight:700; color:#38bdf8; margin-bottom:8px;">Regole Grammaticali Chiave:</h4>
+          <ul style="padding-left:18px; line-height:1.7;">
+            ${c.tickerItems.map(item => `<li>${item}</li>`).join('')}
+          </ul>
+        `;
+      } else if (c.type === 'morphing') {
+        body.innerHTML = `
+          <p style="margin-bottom:14px; color:#cbd5e1;">Panoramica completa del modulo didattico:</p>
+          ${Object.keys(c.categories).map(k => `
+            <div style="background:rgba(255,255,255,0.06); padding:10px; border-radius:12px; margin-bottom:8px;">
+              <span style="font-size:10px; font-weight:700; color:#38bdf8;">${c.categories[k].badge}</span>
+              <h4 style="font-size:13px; margin:2px 0 4px;">${c.categories[k].title}</h4>
+              <p style="font-size:11px; color:#cbd5e1;">${c.categories[k].deck}</p>
+            </div>
+          `).join('')}
+        `;
+      } else if (c.type === 'chapter') {
+        body.innerHTML = `
+          ${c.slides.map(s => `
+            <div style="margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.1);">
+              <span style="font-size:10px; font-weight:700; color:#38bdf8;">${s.eyebrow}</span>
+              <h4 style="font-size:14px; margin:2px 0 4px;">${s.title}</h4>
+              <p style="font-size:12px; color:#cbd5e1;">${s.text}</p>
+            </div>
+          `).join('')}
+        `;
+      } else {
+        body.innerHTML = `
+          <div style="display:grid; grid-template-columns:1fr; gap:10px;">
+            ${c.slides.map((s, i) => `
+              <div style="display:flex; gap:10px; background:rgba(255,255,255,0.06); padding:8px; border-radius:12px;">
+                <img src="${s.img}" style="width:70px; height:70px; object-fit:cover; border-radius:8px;" />
+                <div>
+                  <span style="font-size:10px; font-weight:700; color:#38bdf8;">Fase 0${i + 1}</span>
+                  <p style="font-size:11px; margin-top:2px;">${s.caption}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      document.getElementById('readLessonModal').classList.add('active');
+    };
+
+    /* ==========================================================================
+       PRESET TEMATICI PRONTI CON 1 CLIC
+       ========================================================================== */
+    function applyPreset(presetKey) {
+      if (!presetKey) return;
+
+      if (presetKey === 'orientali') {
+        currentCategoryFilter = 'orientali';
+        appConfig.heroVideo.title = "Calligrafia Kaisho: La Precisione dei Tratti Orientali";
+        appConfig.heroVideo.desc = "Dalla postura delle dita all'angolo di inclinazione del pennello nel tracciamento di caratteri cinesi, giapponesi e hangul coreano.";
+        appConfig.heroVideo.videoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
+        appConfig.heroVideo.poster = "/public/assets/images/calligraphy_kanji_ink_1794309609820.svg";
+      } else if (presetKey === 'slave') {
+        currentCategoryFilter = 'slave';
+        appConfig.heroVideo.title = "Il Cirillico e la Logica dei Casi Slavi";
+        appConfig.heroVideo.desc = "Come orientarsi tra nominativo, genitivo, dativo, accusativo, strumentale e prepositivo attraverso la fonetica storica.";
+        appConfig.heroVideo.videoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4";
+        appConfig.heroVideo.poster = "/public/assets/images/cyrillic_manuscript_gold_1794309662247.svg";
+      } else if (presetKey === 'occidentali') {
+        currentCategoryFilter = 'occidentali';
+        appConfig.heroVideo.title = "Sintassi Romanza e Calligrafia Umanistica";
+        appConfig.heroVideo.desc = "L'eleganza del periodo ipotetico, l'uso prospettico del congiuntivo e la scrittura cancelleresca del Cinquecento.";
+        appConfig.heroVideo.videoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
+        appConfig.heroVideo.poster = "/public/assets/images/western_syntax_quill_1794309626219.svg";
+      } else {
+        currentCategoryFilter = 'all';
+        appConfig.heroVideo.title = "L'Arte del Tratto: Ordine e Armonia nei Caratteri Orientali";
+        appConfig.heroVideo.desc = "Uno studio pratico sul ritmo del pennello Kaisho, la logica dei radicali semantici e la corrispondenza con i sistemi alfabetici flessivi.";
+      }
+
+      // Aggiorna filtri visuali
+      document.querySelectorAll('#categoryFilterBar .filter-tab').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-filter') === currentCategoryFilter);
+      });
+
+      saveAppConfig();
+      renderHeroVideo();
+      renderAllCards();
+      document.getElementById('presetSelect').value = '';
+    }
+
+    /* ==========================================================================
+       DOWNLOAD FILE HTML STANDALONE
+       ========================================================================== */
+    function downloadStandaloneHtmlFile() {
+      const docHtml = document.documentElement.outerHTML;
+      const configJson = JSON.stringify(appConfig, null, 2);
+      const replaced = docHtml.replace(
+        /const SITE_CONFIG = \{[\s\S]*?\};\n\n    \/\*\*/,
+        `const SITE_CONFIG = ${configJson};\n\n    /**`
+      );
+      const fullHtml = "<!doctype html>\n" + replaced;
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `portale-lingue-${appConfig.site.theme || 'studio'}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function saveAppConfig() {
+      localStorage.setItem('POLYGLOT_STUDIO_V2', JSON.stringify(appConfig));
+    }
+
+    /* ==========================================================================
+       SETUP EVENTI GENERALI
+       ========================================================================== */
+    function setupMainEvents() {
+      // Switch Modalità
+      document.getElementById('btnModeView').addEventListener('click', () => setEditMode(false));
+      document.getElementById('btnModeEdit').addEventListener('click', () => setEditMode(true));
+      document.getElementById('exitEditModeBtn').addEventListener('click', () => setEditMode(false));
+
+      // Preset Veloci
+      document.getElementById('presetSelect').addEventListener('change', (e) => applyPreset(e.target.value));
+
+      // Temi e Font
+      document.getElementById('themeSelect').addEventListener('change', (e) => {
+        applyTheme(e.target.value);
+        saveAppConfig();
+      });
+      document.getElementById('fontSelect').addEventListener('change', (e) => {
+        applyFont(e.target.value);
+        saveAppConfig();
+      });
+
+      // Filtri Categorie
+      document.querySelectorAll('#categoryFilterBar .filter-tab').forEach(b => {
+        b.addEventListener('click', (e) => {
+          document.querySelectorAll('#categoryFilterBar .filter-tab').forEach(x => x.classList.remove('active'));
+          e.currentTarget.classList.add('active');
+          currentCategoryFilter = e.currentTarget.getAttribute('data-filter');
+          renderAllCards();
+        });
+      });
+
+      // Video Controls
+      const vid = document.getElementById('mainVideoPlayer');
+      const pBtn = document.getElementById('hudPlayBtn');
+      const mBtn = document.getElementById('hudMuteBtn');
+      const timeEl = document.getElementById('hudTimeText');
+      const fillEl = document.getElementById('hudFill');
+      const track = document.getElementById('hudTimeline');
+      const spdBtn = document.getElementById('hudSpeedBtn');
+
+      pBtn.addEventListener('click', () => {
+        if (vid.paused) {
+          vid.play().catch(() => {});
+          pBtn.textContent = '⏸';
+        } else {
+          vid.pause();
+          pBtn.textContent = '▶';
+        }
+      });
+
+      mBtn.addEventListener('click', () => {
+        vid.muted = !vid.muted;
+        mBtn.textContent = vid.muted ? '🔇' : '🔊';
+      });
+
+      const speeds = [0.5, 0.75, 1.0, 1.25];
+      let spdIdx = 2;
+      spdBtn.addEventListener('click', () => {
+        spdIdx = (spdIdx + 1) % speeds.length;
+        const spd = speeds[spdIdx];
+        vid.playbackRate = spd;
+        spdBtn.textContent = `${spd}x`;
+      });
+
+      vid.addEventListener('timeupdate', () => {
+        if (!vid.duration) return;
+        const pct = (vid.currentTime / vid.duration) * 100;
+        fillEl.style.width = `${pct}%`;
+        const cM = Math.floor(vid.currentTime / 60).toString().padStart(2, '0');
+        const cS = Math.floor(vid.currentTime % 60).toString().padStart(2, '0');
+        const dM = Math.floor(vid.duration / 60).toString().padStart(2, '0');
+        const dS = Math.floor(vid.duration % 60).toString().padStart(2, '0');
+        timeEl.textContent = `${cM}:${cS} / ${dM}:${dS}`;
+      });
+
+      track.addEventListener('click', (e) => {
+        const rect = track.getBoundingClientRect();
+        const pos = (e.clientX - rect.left) / rect.width;
+        if (vid.duration) vid.currentTime = pos * vid.duration;
+      });
+
+      // Modale Modifica Video
+      document.getElementById('btnEditVideo').addEventListener('click', openVideoEditor);
+      document.getElementById('btnCloseVideoEditor').addEventListener('click', () => document.getElementById('videoEditorModal').classList.remove('active'));
+      document.getElementById('btnCancelVideoModal').addEventListener('click', () => document.getElementById('videoEditorModal').classList.remove('active'));
+      document.getElementById('btnSaveVideoModal').addEventListener('click', saveVideoFromModal);
+
+      // Modale Modifica Card
+      document.getElementById('btnCloseCardEditor').addEventListener('click', () => document.getElementById('cardEditorModal').classList.remove('active'));
+      document.getElementById('btnCancelCardModal').addEventListener('click', () => document.getElementById('cardEditorModal').classList.remove('active'));
+      document.getElementById('btnSaveCardModal').addEventListener('click', saveCardFromModal);
+
+      // Scelta tipo card nella modale
+      document.querySelectorAll('.card-type-card').forEach(c => {
+        c.addEventListener('click', (e) => {
+          const type = e.currentTarget.getAttribute('data-type');
+          currentModalType = type;
+          updateCardTypePickerUI(type);
+          renderDynamicFieldsForType(type, editingCardIndex >= 0 ? appConfig.cards[editingCardIndex] : null);
+        });
+      });
+
+      // Modale JSON
+      document.getElementById('openJsonModalBtn').addEventListener('click', () => {
+        document.getElementById('jsonTextarea').value = JSON.stringify(appConfig, null, 2);
+        document.getElementById('jsonModal').classList.add('active');
+      });
+      document.getElementById('btnCloseJsonModal').addEventListener('click', () => document.getElementById('jsonModal').classList.remove('active'));
+      document.getElementById('btnCopyJson').addEventListener('click', () => {
+        navigator.clipboard.writeText(document.getElementById('jsonTextarea').value);
+        alert('JSON copiato negli appunti!');
+      });
+      document.getElementById('btnResetDefaultJson').addEventListener('click', () => {
+        if (confirm('Ripristinare la configurazione predefinita iniziale?')) {
+          appConfig = JSON.parse(JSON.stringify(SITE_CONFIG));
+          saveAppConfig();
+          startApp();
+          document.getElementById('jsonModal').classList.remove('active');
+        }
+      });
+      document.getElementById('btnApplyJson').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(document.getElementById('jsonTextarea').value);
+          appConfig = parsed;
+          saveAppConfig();
+          startApp();
+          document.getElementById('jsonModal').classList.remove('active');
+          alert('Configurazione JSON applicata con successo!');
+        } catch (err) {
+          alert('Errore nel formato JSON: ' + err.message);
+        }
+      });
+
+      // Modale Lettura Lezione
+      document.getElementById('btnCloseReadModal').addEventListener('click', () => document.getElementById('readLessonModal').classList.remove('active'));
+      document.getElementById('btnConfirmCloseRead').addEventListener('click', () => document.getElementById('readLessonModal').classList.remove('active'));
+
+      // Download File HTML
+      document.getElementById('downloadHtmlBtn').addEventListener('click', downloadStandaloneHtmlFile);
+    }
+
+    document.addEventListener('DOMContentLoaded', startApp);
+  </script>
+</body>
+</html>
